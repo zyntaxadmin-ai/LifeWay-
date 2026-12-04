@@ -1,0 +1,66 @@
+import { useEffect } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { motion, opacity, radius, size } from '../theme';
+import { useTheme } from '../useTheme';
+
+type ToggleProps = {
+  value: boolean;
+  onChange: (value: boolean) => void;
+  accessibilityLabel: string;
+  disabled?: boolean;
+};
+
+const TRAVEL = size.toggleWidth - size.toggleThumb - size.toggleInset * 2;
+
+export function Toggle({ value, onChange, accessibilityLabel, disabled }: ToggleProps) {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const position = useSharedValue(value ? TRAVEL : 0);
+
+  useEffect(() => {
+    const target = value ? TRAVEL : 0;
+    position.value = reduceMotion ? target : withTiming(target, { duration: motion.fade });
+  }, [value, reduceMotion, position]);
+
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
+
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!value)}
+      style={[styles.target, disabled && { opacity: opacity.disabled }]}
+    >
+      <Animated.View
+        style={[styles.track, { backgroundColor: value ? colors.primary : colors.textCaption }]}
+      >
+        <Animated.View style={[styles.thumb, { backgroundColor: colors.onPrimary }, thumb]} />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  target: {
+    width: size.toggleWidth,
+    height: size.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  track: {
+    width: size.toggleWidth,
+    height: size.toggleHeight,
+    borderRadius: radius.pill,
+    padding: size.toggleInset,
+  },
+  thumb: { width: size.toggleThumb, height: size.toggleThumb, borderRadius: radius.pill },
+});

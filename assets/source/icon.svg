@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Editable source for the app icon. The mark stays inside the central 66 percent. -->
+  <rect id="background" width="1024" height="1024" fill="#2F6FDE"/>
+  <g id="mark" transform="translate(512 512) scale(0.9) translate(-518 -518)">
+    <path d="M 310 724 C 386 540 510 408 700 336" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round"/>
+    <circle cx="704" cy="334" r="40" fill="#FFFFFF"/>
+  </g>
+</svg>
