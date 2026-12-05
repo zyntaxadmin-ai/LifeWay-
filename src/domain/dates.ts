@@ -166,6 +166,11 @@ export function timeParts(time: TimeString): { hours: number; minutes: number } 
   return { hours: Number(match[1]), minutes: Number(match[2]) };
 }
 
+/** '4 Dec' */
+export function formatShortMonthDay(date: DateString): string {
+  return format(parseDate(date), 'd MMM');
+}
+
 /** 'Fri 4 December' */
 export function formatShortDate(date: DateString): string {
   return format(parseDate(date), 'EEE d MMMM');

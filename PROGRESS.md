@@ -7,8 +7,8 @@
 | 1 | Foundation | Finished |
 | 2 | Routine | Finished |
 | 2.5 | UI rework | Finished |
-| 3 | Workout | Next |
-| 4 | Streak | Not started |
+| 3 | Workout | Finished |
+| 4 | Streak | Next |
 | 5 | Insights, Settings, security, backup | Not started |
 | 6 | Onboarding, notifications, date handling, accessibility, final docs | Not started |
 
@@ -56,7 +56,24 @@
 - Templates, review, carried over and focus restyled.
 - The rank card shows a fixed placeholder (Warrior, 0 Aura) until phase 5.
 
+## What phase 3 delivered
+
+- Workout tab: today card (Yes, Rest day, Change, Clear), optional details sheet,
+  current and longest streak, this month, weekly goal ring, month calendar with a
+  day sheet, 12 week bar chart, history with type filters.
+- Domain logic in `workoutStreak.ts` with tests; workout writes and a storage test.
+- `Button` gained three forms for use on a deep blue card.
+
 ## Verified
+
+Phase 3:
+
+- Typecheck and 76 unit tests pass.
+- The Android JavaScript bundle exports.
+- The Workout tab, logging Yes and saving details were looked at in a temporary
+  web preview at 360 wide, light theme, with sample data in a browser database.
+- Not done: dark theme look, a cloud APK build or a device run.
+
 
 Phase 2.5:
 
@@ -139,6 +156,17 @@ Earlier phases:
 - The rank card gradient is drawn with react-native-svg; no gradient library.
 - The focus minutes control keeps its stepper. "No steppers" applies to task time.
 
+### Phase 3
+
+- Section 13 replaces the full width 56 high Yes button: today is a deep blue card
+  with a white Yes pill and an outlined Rest day.
+- Choosing the same status again keeps its details; a different status replaces
+  the entry.
+- History includes rest days under All. A done row opens its details; a rest row
+  opens the day sheet. Status of any past day is changed from the calendar.
+- Duration steps by 5 up to 600 minutes; the note is limited to 80 characters.
+- The weekly goal is read from settings; its editor arrives in phase 5.
+
 ## Open items
 
 - The reminder switch saves the flag only. Nothing is scheduled until phase 6.
@@ -155,6 +183,6 @@ Earlier phases:
 
 ## Next phase
 
-Phase 3, Workout, as described in the brief, in the section 13 design. Reuse
-`Card`, `Chip`, `SheetContainer` (with its Save pill), `Rise`, `Stepper`,
-`ProgressBar`, and `Screen` with `tabbed`.
+Phase 4, Streak, as described in the brief, in the section 13 design. Reuse
+`MonthCalendar` (it has a `slip` mark), `Card`, `Chip`, `SheetContainer`,
+`Dialog`, and the Workout feature's data hook and actions as the pattern.

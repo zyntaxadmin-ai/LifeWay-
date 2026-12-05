@@ -5,7 +5,16 @@ import { useTheme } from '../useTheme';
 import { Text } from './Text';
 
 /** `primary` is the solid blue pill, kept for Save. */
-export type ButtonVariant = 'primary' | 'tint' | 'outline' | 'text' | 'quiet';
+export type ButtonVariant =
+  | 'primary'
+  | 'tint'
+  | 'outline'
+  | 'text'
+  | 'quiet'
+  // The forms used on a deep blue card.
+  | 'onDeep'
+  | 'onDeepOutline'
+  | 'onDeepText';
 
 type ButtonProps = {
   label: string;
@@ -24,6 +33,9 @@ const labelColor: Record<ButtonVariant, keyof ColorTokens> = {
   outline: 'text',
   text: 'primary',
   quiet: 'textSecondary',
+  onDeep: 'deep',
+  onDeepOutline: 'onPrimary',
+  onDeepText: 'onDeepMuted',
 };
 
 export function Button({
@@ -36,7 +48,7 @@ export function Button({
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const plain = variant === 'text' || variant === 'quiet';
+  const plain = variant === 'text' || variant === 'quiet' || variant === 'onDeepText';
 
   const surface = (pressed: boolean): ViewStyle => {
     switch (variant) {
@@ -50,8 +62,17 @@ export function Button({
           borderColor: colors.border,
           borderWidth: size.outline,
         };
+      case 'onDeep':
+        return { backgroundColor: colors.onPrimary, opacity: pressed ? opacity.pressed : 1 };
+      case 'onDeepOutline':
+        return {
+          borderColor: colors.deepTrack,
+          borderWidth: size.outline,
+          opacity: pressed ? opacity.pressed : 1,
+        };
       case 'text':
       case 'quiet':
+      case 'onDeepText':
         return { opacity: pressed ? opacity.pressed : 1 };
     }
   };
