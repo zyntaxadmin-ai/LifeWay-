@@ -32,7 +32,7 @@ export function TickCircle({ checked, onPress, accessibilityLabel }: TickCircleP
   useEffect(() => {
     drawn.value = withTiming(checked ? 1 : 0, {
       duration: motion.check,
-      easing: Easing.out(Easing.ease),
+      easing: Easing.out(Easing.cubic),
     });
   }, [checked, drawn]);
 
@@ -56,7 +56,7 @@ export function TickCircle({ checked, onPress, accessibilityLabel }: TickCircleP
           cy={12}
           r={11}
           fill={checked ? colors.primary : colors.transparent}
-          stroke={checked ? colors.primary : colors.textCaption}
+          stroke={checked ? colors.primary : colors.control}
           strokeWidth={size.tickStroke}
         />
         <AnimatedPath

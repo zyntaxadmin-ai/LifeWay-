@@ -79,10 +79,7 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         {data === 'failed' ? (
-          <Screen
-            edges={['top', 'left', 'right', 'bottom']}
-            footer={<Button label="Try again" onPress={() => void openData()} />}
-          >
+          <Screen footer={<Button label="Try again" onPress={() => void openData()} />}>
             <Text>LifeWay could not open its data.</Text>
           </Screen>
         ) : (

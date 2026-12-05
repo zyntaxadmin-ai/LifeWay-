@@ -14,8 +14,8 @@ export function AddButton({ accessibilityLabel, onPress }: AddButtonProps) {
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.circle,
-        shadow,
+        styles.square,
+        shadow.card,
         { backgroundColor: pressed ? colors.primaryPressed : colors.primary },
       ]}
     >
@@ -25,10 +25,10 @@ export function AddButton({ accessibilityLabel, onPress }: AddButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  circle: {
+  square: {
     width: size.addButton,
     height: size.addButton,
-    borderRadius: radius.pill,
+    borderRadius: radius.addButton,
     alignItems: 'center',
     justifyContent: 'center',
   },

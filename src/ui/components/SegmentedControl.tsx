@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, size, spacing } from '../theme';
+import { radius, shadow, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { Text } from './Text';
 
@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.backgroundAlt }]}
+      style={[styles.track, { backgroundColor: colors.field }]}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -33,16 +33,18 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && { backgroundColor: colors.primary }]}
+            style={styles.segment}
           >
-            <Text
-              variant="secondary"
-              weight="medium"
-              color={selected ? 'onPrimary' : 'text'}
-              style={styles.label}
-            >
-              {option.label}
-            </Text>
+            <View style={[styles.pill, selected && [shadow.card, { backgroundColor: colors.surface }]]}>
+              <Text
+                variant="caption"
+                weight={selected ? 'semiBold' : 'medium'}
+                color={selected ? 'text' : 'textSecondary'}
+                numberOfLines={1}
+              >
+                {option.label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}
@@ -51,19 +53,16 @@ export function SegmentedControl<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: {
+  track: {
     flexDirection: 'row',
-    borderWidth: size.hairline,
-    borderRadius: radius.card,
-    overflow: 'hidden',
+    borderRadius: radius.field,
+    paddingHorizontal: spacing.xs,
   },
-  segment: {
-    flex: 1,
-    minHeight: size.touchTarget,
+  segment: { flex: 1, minHeight: size.field, justifyContent: 'center' },
+  pill: {
+    minHeight: size.button,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.sm,
-    borderRadius: radius.card,
+    borderRadius: radius.field - spacing.xs,
   },
-  label: { textAlign: 'center' },
 });

@@ -74,6 +74,11 @@ export function groupByHour(items: readonly DayItem[]): HourGroup[] {
     .map(([hour, group]) => ({ hour, items: group.sort(compareItems) }));
 }
 
+/** The whole day in one list: unfinished first, each part by time. */
+export function orderForDay(items: readonly DayItem[]): DayItem[] {
+  return [...items].sort(compareItems);
+}
+
 export function progressOf(items: readonly DayItem[]): Progress {
   return { done: items.filter((item) => item.done).length, total: items.length };
 }

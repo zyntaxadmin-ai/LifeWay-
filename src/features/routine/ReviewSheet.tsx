@@ -7,7 +7,7 @@ import type { Progress } from '@/domain/recurrence';
 import type { DayReview } from '@/domain/types';
 import { mutate } from '@/store/mutate';
 import { useUiStore } from '@/store/uiStore';
-import { Button, SheetContainer, Text, TextField } from '@/ui/components';
+import { ProgressBar, SheetContainer, Text, TextField } from '@/ui/components';
 
 type ReviewSheetProps = {
   visible: boolean;
@@ -59,11 +59,19 @@ export function ReviewSheet({ visible, date, progress, onClose }: ReviewSheetPro
   };
 
   return (
-    <SheetContainer visible={visible} onClose={onClose} title="Review day">
-      <Text color="textSecondary">{`${progress.done} of ${progress.total} tasks done`}</Text>
+    <SheetContainer
+      visible={visible}
+      onClose={onClose}
+      title="Review day"
+      action={{ label: 'Save', onPress: () => void save(), disabled: loaded?.date !== date }}
+    >
+      <Text variant="sectionHeading">{`${progress.done} of ${progress.total} tasks done`}</Text>
+      <ProgressBar
+        progress={progress.total === 0 ? 0 : progress.done / progress.total}
+        accessibilityLabel={`${progress.done} of ${progress.total} tasks done`}
+      />
       <TextField inSheet label="What went well" value={well} onChangeText={setWell} />
       <TextField inSheet label="What to fix" value={fix} onChangeText={setFix} />
-      <Button large label="Save" disabled={loaded?.date !== date} onPress={() => void save()} />
     </SheetContainer>
   );
 }

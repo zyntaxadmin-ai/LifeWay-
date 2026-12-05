@@ -13,7 +13,7 @@ import {
   type WeekStart,
 } from '@/domain/dates';
 import { Text } from '@/ui/components';
-import { motion, radius, size, spacing } from '@/ui/theme';
+import { gap, motion, radius, shadow, size, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
 
 type WeekStripProps = {
@@ -59,6 +59,7 @@ export function WeekStrip({ selected, today, weekStart, onSelect }: WeekStripPro
             const isSelected = date === selected;
             const isToday = date === today;
             const color = isSelected ? 'onPrimary' : isToday ? 'primary' : undefined;
+            const fill = isSelected ? colors.deep : colors.surface;
             return (
               <Pressable
                 key={date}
@@ -68,12 +69,12 @@ export function WeekStrip({ selected, today, weekStart, onSelect }: WeekStripPro
                 accessibilityActions={ACTIONS}
                 onAccessibilityAction={onAction}
                 onPress={() => onSelect(date)}
-                style={[styles.day, isSelected && { backgroundColor: colors.primary }]}
+                style={[styles.day, shadow.card, { backgroundColor: fill }]}
               >
-                <Text variant="caption" color={color}>
+                <Text variant="caption" color={isSelected ? 'onDeepMuted' : color}>
                   {initials[index]}
                 </Text>
-                <Text weight="semiBold" color={color}>
+                <Text variant="taskTitle" color={color}>
                   {dayOfMonth(date)}
                 </Text>
               </Pressable>
@@ -86,13 +87,13 @@ export function WeekStrip({ selected, today, weekStart, onSelect }: WeekStripPro
 }
 
 const styles = StyleSheet.create({
-  // Slightly wider than the text column, so each day is a full 48 on a 360 screen.
-  week: { flexDirection: 'row', marginHorizontal: -spacing.xs },
+  week: { flexDirection: 'row', gap: gap.tight },
   day: {
     flex: 1,
     minHeight: size.weekDay,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.card,
+    gap: spacing.xs,
+    borderRadius: radius.field,
   },
 });

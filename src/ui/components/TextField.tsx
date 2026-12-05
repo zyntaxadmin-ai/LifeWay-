@@ -11,20 +11,24 @@ type TextFieldProps = {
   onChangeText: (value: string) => void;
   maxLength?: number;
   multiline?: boolean;
+  /** Shows the label inside the empty field instead of above it. */
+  labelInside?: boolean;
   /** Inside a bottom sheet the input must tell the sheet about the keyboard. */
   inSheet?: boolean;
   returnKeyType?: TextInputProps['returnKeyType'];
 };
 
-export function TextField({ label, multiline, inSheet, ...input }: TextFieldProps) {
+export function TextField({ label, labelInside, multiline, inSheet, ...input }: TextFieldProps) {
   const { colors } = useTheme();
   const Input = inSheet ? BottomSheetTextInput : TextInput;
   return (
     <View style={styles.wrap}>
-      <Text variant="secondary">{label}</Text>
+      {labelInside ? null : <Text variant="caption">{label}</Text>}
       <Input
         {...input}
         accessibilityLabel={label}
+        placeholder={labelInside ? label : undefined}
+        placeholderTextColor={colors.textSecondary}
         multiline={multiline}
         maxFontSizeMultiplier={maxFontScale}
         cursorColor={colors.primary}
@@ -34,7 +38,7 @@ export function TextField({ label, multiline, inSheet, ...input }: TextFieldProp
         style={[
           styles.input,
           multiline && styles.multiline,
-          { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface },
+          { color: colors.text, backgroundColor: colors.field },
         ]}
       />
     </View>
@@ -44,9 +48,8 @@ export function TextField({ label, multiline, inSheet, ...input }: TextFieldProp
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
   input: {
-    minHeight: size.touchTarget,
-    borderWidth: size.hairline,
-    borderRadius: radius.card,
+    minHeight: size.field,
+    borderRadius: radius.field,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontFamily: fontFamily.regular,

@@ -1,37 +1,49 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ComponentProps } from 'react';
 
 import { trackers } from '@/features/registry';
 import { useResumeFocus } from '@/features/routine/useResumeFocus';
 import { useSettingsStore } from '@/store/settingsStore';
-import { Icon, Text } from '@/ui/components';
-import { fontFamily, maxFontScale, size, spacing, typography } from '@/ui/theme';
+import { FloatingTabBar, type TabItem } from '@/ui/components';
 import { useTheme } from '@/ui/useTheme';
+
+type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
+  const enabled = useSettingsStore((store) => store.settings.features_enabled);
+  const items = trackers
+    .filter((tracker) => enabled.includes(tracker.id))
+    .flatMap((tracker): TabItem[] => {
+      const index = state.routes.findIndex((route) => route.name === tracker.tabName);
+      const route = state.routes[index];
+      if (!route) return [];
+      const active = state.index === index;
+      return [
+        {
+          key: route.key,
+          label: tracker.title,
+          icon: tracker.icon,
+          active,
+          onPress: () => {
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!active && !event.defaultPrevented) navigateToTab(route.key);
+          },
+        },
+      ];
+    });
+  return <FloatingTabBar items={items} />;
+}
 
 export default function TabsLayout() {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const enabled = useSettingsStore((state) => state.settings.features_enabled);
   useResumeFocus();
 
   return (
     <Tabs
       backBehavior="history"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textCaption,
-        tabBarAllowFontScaling: true,
-        tabBarStyle: {
-          height: size.tabBar + insets.bottom,
-          paddingTop: spacing.xs,
-          backgroundColor: colors.background,
-          borderTopColor: colors.divider,
-          borderTopWidth: size.hairline,
-          elevation: 0,
-        },
-        sceneStyle: { backgroundColor: colors.background },
-      }}
+      tabBar={(props) => <TabBar {...props} />}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       {trackers.map((tracker) => (
         <Tabs.Screen
@@ -40,21 +52,6 @@ export default function TabsLayout() {
           options={{
             title: tracker.title,
             href: enabled.includes(tracker.id) ? undefined : null,
-            tabBarAccessibilityLabel: tracker.title,
-            tabBarIcon: ({ focused }) => (
-              <Icon name={tracker.icon} color={focused ? 'primary' : 'textCaption'} />
-            ),
-            tabBarLabel: ({ focused }) => (
-              <Text
-                variant="caption"
-                maxFontSizeMultiplier={maxFontScale}
-                numberOfLines={1}
-                color={focused ? 'primary' : 'textCaption'}
-                style={{ fontFamily: fontFamily.medium, lineHeight: typography.caption.lineHeight }}
-              >
-                {tracker.title}
-              </Text>
-            ),
           }}
         />
       ))}

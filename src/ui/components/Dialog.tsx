@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { opacity, radius, size, spacing } from '../theme';
+import { opacity, radius, shadow, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { Button } from './Button';
 import { Text } from './Text';
@@ -8,7 +8,7 @@ import { Text } from './Text';
 export type DialogAction = {
   label: string;
   onPress: () => void;
-  /** Destructive choices are written in dark slate. */
+  /** Destructive choices are outlined with dark text, never red. */
   quiet?: boolean;
 };
 
@@ -41,17 +41,17 @@ export function Dialog({ visible, title, message, actions, onClose }: DialogProp
         />
         <View
           accessibilityViewIsModal
-          style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[styles.box, shadow.card, { backgroundColor: colors.surface }]}
         >
           <Text variant="sectionHeading" accessibilityRole="header">
             {title}
           </Text>
           {message ? <Text color="textSecondary">{message}</Text> : null}
-          <View>
+          <View style={styles.actions}>
             {actions.map((action) => (
               <Button
                 key={action.label}
-                variant={action.quiet ? 'quiet' : 'text'}
+                variant={action.quiet ? 'outline' : 'text'}
                 label={action.label}
                 onPress={action.onPress}
               />
@@ -69,9 +69,9 @@ const styles = StyleSheet.create({
   box: {
     width: '100%',
     maxWidth: size.dialogMaxWidth,
-    borderWidth: size.hairline,
     borderRadius: radius.large,
     padding: spacing.lg,
     gap: spacing.sm,
   },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, paddingTop: spacing.xs },
 });

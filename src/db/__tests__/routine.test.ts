@@ -7,7 +7,7 @@ import type { Task } from '@/domain/types';
 import { runMigrations } from '../migrations';
 import { insertFocusSession, listFocusSessions, readActiveTimer, writeActiveTimer } from '../repositories/focusRepository';
 import { findReview, saveReview } from '../repositories/reviewsRepository';
-import { readSettings } from '../repositories/settingsRepository';
+import { readLastRepeat, readSettings, writeLastRepeat } from '../repositories/settingsRepository';
 import { endTaskFrom, insertTask, listOccurrences, listTasks, markTaskDone, moveToToday, setOccurrence, updateTask } from '../repositories/tasksRepository';
 import { createTemplate, deleteTemplate, listTemplateItems, listTemplates } from '../repositories/templatesRepository';
 import { createTestDatabase } from '../testing/nodeDatabase';
@@ -26,6 +26,16 @@ async function open() {
 }
 
 describe('routine storage', () => {
+  it('remembers the last repeat choice without changing the settings', async () => {
+    const db = await open();
+    const before = await readSettings(db);
+    expect(await readLastRepeat(db)).toBeNull();
+    await writeLastRepeat(db, { repeatType: 'weekdays', weekdaysMask: 3 });
+    await writeLastRepeat(db, { repeatType: 'once', weekdaysMask: 3 });
+    expect(await readLastRepeat(db)).toEqual({ repeatType: 'once', weekdaysMask: 3 });
+    expect(await readSettings(db)).toEqual(before);
+  });
+
   it('writes and reads a task unchanged', async () => {
     const db = await open();
     await insertTask(db, task());

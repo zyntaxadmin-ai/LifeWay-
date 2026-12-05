@@ -7,35 +7,49 @@ import { Text } from './Text';
 
 type TopBarProps = {
   title: string;
-  subtitle?: string;
+  /** A small line above the title, such as the weekday above a date. */
+  caption?: string;
   showBack?: boolean;
   /** Insights and Settings, shown on every tab screen. */
   showActions?: boolean;
 };
 
-export function TopBar({ title, subtitle, showBack, showActions }: TopBarProps) {
+// The round buttons are smaller than their touch targets; this lines them up with the padding.
+const OVERHANG = (size.touchTarget - size.button) / 2;
+
+export function TopBar({ title, caption, showBack, showActions }: TopBarProps) {
   const router = useRouter();
   return (
     <View style={styles.bar}>
       {showBack ? (
         <View style={styles.back}>
-          <IconButton icon="chevronLeft" accessibilityLabel="Back" onPress={() => router.back()} />
+          <IconButton
+            round
+            icon="chevronLeft"
+            accessibilityLabel="Back"
+            onPress={() => router.back()}
+          />
         </View>
       ) : null}
-      <View style={styles.titles}>
-        <Text variant="screenTitle" accessibilityRole="header">
-          {title}
-        </Text>
-        {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={caption ? `${caption}, ${title}` : title}
+        style={styles.titles}
+      >
+        {caption ? <Text variant="caption">{caption}</Text> : null}
+        <Text variant="screenTitle">{title}</Text>
       </View>
       {showActions ? (
         <View style={styles.actions}>
           <IconButton
+            round
             icon="insights"
             accessibilityLabel="Insights"
             onPress={() => router.push('/insights')}
           />
           <IconButton
+            round
             icon="settings"
             accessibilityLabel="Settings"
             onPress={() => router.push('/settings')}
@@ -49,13 +63,12 @@ export function TopBar({ title, subtitle, showBack, showActions }: TopBarProps) 
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     paddingHorizontal: screenPadding,
     paddingTop: spacing.sm,
     paddingBottom: spacing.sm,
   },
-  // Pulls the icons out so their glyphs line up with the screen padding.
-  back: { marginLeft: -spacing.md, marginRight: spacing.xs },
-  actions: { flexDirection: 'row', marginRight: -spacing.md },
+  back: { marginLeft: -OVERHANG, marginRight: spacing.sm },
+  actions: { flexDirection: 'row', marginRight: -OVERHANG },
   titles: { flex: 1, minHeight: size.touchTarget, justifyContent: 'center' },
 });

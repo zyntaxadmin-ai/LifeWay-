@@ -1,3 +1,4 @@
+import { writeLastRepeat } from '@/db/repositories/settingsRepository';
 import {
   clearOccurrence,
   endTaskFrom,
@@ -15,7 +16,10 @@ import { useUiStore } from '@/store/uiStore';
 import { newId } from '@/utils/id';
 
 export const addTask = (draft: TaskDraft, date: DateString) =>
-  mutate((db) => insertTask(db, taskFromDraft(draft, date, newId(), Date.now())));
+  mutate(async (db) => {
+    await insertTask(db, taskFromDraft(draft, date, newId(), Date.now()));
+    await writeLastRepeat(db, draft);
+  });
 
 export const editTask = (task: Task, draft: TaskDraft, date: DateString) =>
   mutate((db) =>

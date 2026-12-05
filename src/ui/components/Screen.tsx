@@ -1,56 +1,70 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
-import { screenPadding, size, spacing } from '../theme';
+import { gap, screenPadding, size, spacing, tabBarClearance } from '../theme';
 import { useTheme } from '../useTheme';
 
 type ScreenProps = {
   header?: ReactNode;
-  /** Main actions pinned to the bottom, within thumb reach. */
+  /** Actions pinned to the bottom, within thumb reach. */
   footer?: ReactNode;
-  /** The add button, floating at the bottom right above the content. */
+  /** The add button, at the bottom right beside the tab bar. */
   floating?: ReactNode;
   children: ReactNode;
-  scroll?: boolean;
-  /** Tab screens leave the bottom edge to the tab bar. */
-  edges?: readonly Edge[];
+  /** `none` is for a child that scrolls itself, such as a list. */
+  scroll?: boolean | 'none';
+  /** A tab screen runs under the floating tab bar and leaves room for it. */
+  tabbed?: boolean;
 };
 
-export function Screen({
-  header,
-  footer,
-  floating,
-  children,
-  scroll = true,
-  edges = ['top', 'left', 'right'],
-}: ScreenProps) {
+export function Screen({ header, footer, floating, children, scroll = true, tabbed }: ScreenProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const edges: readonly Edge[] = tabbed ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom'];
+  const clearance = tabbed ? { paddingBottom: tabBarClearance + insets.bottom } : null;
+
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>
       {header}
-      {scroll ? (
+      {scroll === 'none' ? (
+        <View style={styles.fill}>{children}</View>
+      ) : scroll ? (
         <ScrollView
           style={styles.fill}
-          contentContainerStyle={[styles.content, floating ? styles.clearance : null]}
+          contentContainerStyle={[styles.content, clearance]}
           keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.fill, styles.content]}>{children}</View>
+        <View style={[styles.fill, styles.content, clearance]}>{children}</View>
       )}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
-      {floating ? <View style={styles.floating}>{floating}</View> : null}
+      {floating ? (
+        <View style={[styles.floating, { bottom: insets.bottom + size.tabBarMargin }]}>
+          {floating}
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: screenPadding, paddingVertical: spacing.sm, gap: spacing.md },
-  // Lets the last row scroll clear of the add button.
-  clearance: { paddingBottom: size.addButton + spacing.xl },
-  floating: { position: 'absolute', right: screenPadding, bottom: spacing.md },
-  footer: { paddingHorizontal: screenPadding, paddingVertical: spacing.md, gap: spacing.sm },
+  content: { paddingHorizontal: screenPadding, paddingVertical: spacing.sm, gap: gap.card },
+  // Centred on the height of the tab bar.
+  floating: {
+    position: 'absolute',
+    right: size.tabBarMargin,
+    height: size.tabBar,
+    justifyContent: 'center',
+  },
+  footer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: gap.card,
+    paddingHorizontal: screenPadding,
+    paddingVertical: spacing.md,
+  },
 });

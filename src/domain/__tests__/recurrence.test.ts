@@ -1,5 +1,5 @@
-import { carriedOver, groupByHour, itemsOn, occursOn, progressOf, progressText, templateItemsToAdd } from '../recurrence';
-import { applyDraft, draftFromTask, emptyDraft, isDraftValid, taskFromDraft } from '../taskDraft';
+import { carriedOver, groupByHour, itemsOn, occursOn, orderForDay, progressOf, progressText, templateItemsToAdd } from '../recurrence';
+import { applyDraft, draftFromTask, emptyDraft, isDraftValid, newTaskDraft, parseRepeatChoice, taskFromDraft } from '../taskDraft';
 import type { Task, TaskOccurrence, TemplateItem } from '../types';
 
 // 2026-12-04 is a Friday.
@@ -128,5 +128,40 @@ describe('task drafts', () => {
     expect(applyDraft(existing, { ...draft, time: '10:00' }, FRI, FRI, 2).startDate).toBe('2026-11-01');
     expect(applyDraft(existing, { ...draft, repeatType: 'weekdays' }, THU, FRI, 2).startDate).toBe(FRI);
     expect(applyDraft(existing, { ...draft, repeatType: 'once' }, THU, FRI, 2)).toMatchObject({ oneTimeDate: THU, id: 'a' });
+  });
+});
+
+describe('orderForDay', () => {
+  it('lists the day by time with finished tasks last', () => {
+    const items = [
+      { task: task({ id: 'early', time: '06:00' }), done: true },
+      { task: task({ id: 'late', time: '21:00' }), done: false },
+      { task: task({ id: 'noon', time: '12:00' }), done: false },
+    ];
+    expect(orderForDay(items).map((item) => item.task.id)).toEqual(['noon', 'late', 'early']);
+  });
+});
+
+describe('remembered repeat', () => {
+  it('defaults a new task to daily the first time', () => {
+    expect(newTaskDraft('09:00', FRI, null).repeatType).toBe('daily');
+  });
+
+  it('offers the last choice again, with its days', () => {
+    const draft = newTaskDraft('09:00', FRI, { repeatType: 'weekdays', weekdaysMask: 0b0000101 });
+    expect(draft).toMatchObject({ repeatType: 'weekdays', weekdaysMask: 0b0000101, title: '' });
+  });
+
+  it('keeps the viewed weekday ready when the last choice had no days', () => {
+    const draft = newTaskDraft('09:00', FRI, { repeatType: 'once', weekdaysMask: 0 });
+    expect(draft).toMatchObject({ repeatType: 'once', weekdaysMask: emptyDraft('09:00', FRI).weekdaysMask });
+  });
+
+  it('ignores a stored value it cannot read', () => {
+    expect(parseRepeatChoice(null)).toBeNull();
+    expect(parseRepeatChoice('not json')).toBeNull();
+    expect(parseRepeatChoice('null')).toBeNull();
+    expect(parseRepeatChoice('{"repeatType":"hourly","weekdaysMask":1}')).toBeNull();
+    expect(parseRepeatChoice('{"repeatType":"daily","weekdaysMask":0}')).toEqual({ repeatType: 'daily', weekdaysMask: 0 });
   });
 });

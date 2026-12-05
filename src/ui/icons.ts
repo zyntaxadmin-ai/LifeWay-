@@ -1,4 +1,5 @@
 // Icons are imported one by one so the bundle only carries the ones in use.
+import Bell from 'lucide-react-native/icons/bell';
 import Check from 'lucide-react-native/icons/check';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -9,6 +10,7 @@ import Lock from 'lucide-react-native/icons/lock';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import Settings from 'lucide-react-native/icons/settings';
+import Star from 'lucide-react-native/icons/star';
 import Timer from 'lucide-react-native/icons/timer';
 import TrendingUp from 'lucide-react-native/icons/trending-up';
 
@@ -22,6 +24,8 @@ export const icons = {
   minus: Minus,
   check: Check,
   timer: Timer,
+  bell: Bell,
+  star: Star,
   lock: Lock,
   chevronLeft: ChevronLeft,
   chevronRight: ChevronRight,

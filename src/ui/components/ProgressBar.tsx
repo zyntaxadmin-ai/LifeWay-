@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -15,21 +15,29 @@ type ProgressBarProps = {
   /** 0 to 1 */
   progress: number;
   accessibilityLabel: string;
+  /** For a bar that sits on a deep blue surface. */
+  onDeep?: boolean;
 };
 
-export function ProgressBar({ progress, accessibilityLabel }: ProgressBarProps) {
+export function ProgressBar({ progress, accessibilityLabel, onDeep }: ProgressBarProps) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const clamped = Math.min(1, Math.max(0, progress));
-  const value = useSharedValue(clamped);
+  const [width, setWidth] = useState(0);
+  // Starts empty, so the bar fills from the left when it first appears.
+  const value = useSharedValue(0);
 
   useEffect(() => {
     value.value = reduceMotion
       ? clamped
-      : withTiming(clamped, { duration: motion.progress, easing: Easing.out(Easing.ease) });
+      : withTiming(clamped, { duration: motion.progress, easing: Easing.out(Easing.cubic) });
   }, [clamped, reduceMotion, value]);
 
-  const fill = useAnimatedStyle(() => ({ width: `${value.value * 100}%` }));
+  // The full length fill slides in from the left, so no layout property moves.
+  const fill = useAnimatedStyle(
+    () => ({ transform: [{ translateX: (value.value - 1) * width }] }),
+    [width],
+  );
 
   return (
     <View
@@ -37,9 +45,14 @@ export function ProgressBar({ progress, accessibilityLabel }: ProgressBarProps) 
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
-      style={[styles.track, { backgroundColor: colors.divider }]}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      style={[styles.track, { backgroundColor: onDeep ? colors.deepTrack : colors.divider }]}
     >
-      <Animated.View style={[styles.fill, { backgroundColor: colors.primary }, fill]} />
+      {width > 0 ? (
+        <Animated.View
+          style={[styles.fill, { backgroundColor: onDeep ? colors.onPrimary : colors.primary }, fill]}
+        />
+      ) : null}
     </View>
   );
 }

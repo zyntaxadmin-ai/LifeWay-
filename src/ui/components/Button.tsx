@@ -1,16 +1,18 @@
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { opacity, radius, size, spacing, type ColorTokens } from '../theme';
 import { useTheme } from '../useTheme';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'text' | 'quiet';
+/** `primary` is the solid blue pill, kept for Save. */
+export type ButtonVariant = 'primary' | 'tint' | 'outline' | 'text' | 'quiet';
 
 type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: ButtonVariant;
-  large?: boolean;
+  /** The 36 high form used at the top of a sheet and inside rows. */
+  small?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -18,42 +20,39 @@ type ButtonProps = {
 
 const labelColor: Record<ButtonVariant, keyof ColorTokens> = {
   primary: 'onPrimary',
-  secondary: 'text',
-  outline: 'primary',
+  tint: 'primary',
+  outline: 'text',
   text: 'primary',
-  quiet: 'text',
+  quiet: 'textSecondary',
 };
 
 export function Button({
   label,
   onPress,
-  variant = 'primary',
-  large,
+  variant = 'tint',
+  small,
   disabled,
   accessibilityLabel,
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
+  const plain = variant === 'text' || variant === 'quiet';
 
   const surface = (pressed: boolean): ViewStyle => {
     switch (variant) {
       case 'primary':
         return { backgroundColor: pressed ? colors.primaryPressed : colors.primary };
-      case 'secondary':
-        return {
-          backgroundColor: pressed ? colors.backgroundAlt : colors.surface,
-          borderColor: colors.border,
-          borderWidth: size.hairline,
-        };
+      case 'tint':
+        return { backgroundColor: colors.primaryTint, opacity: pressed ? opacity.pressed : 1 };
       case 'outline':
         return {
-          backgroundColor: pressed ? colors.primaryTint : colors.transparent,
-          borderColor: colors.primary,
-          borderWidth: size.hairline,
+          backgroundColor: pressed ? colors.field : colors.transparent,
+          borderColor: colors.border,
+          borderWidth: size.outline,
         };
       case 'text':
       case 'quiet':
-        return { backgroundColor: colors.transparent, opacity: pressed ? opacity.pressed : 1 };
+        return { opacity: pressed ? opacity.pressed : 1 };
     }
   };
 
@@ -64,32 +63,36 @@ export function Button({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        variant === 'text' || variant === 'quiet' ? styles.text : styles.filled,
-        large && styles.large,
-        surface(pressed),
-        disabled && { opacity: opacity.disabled },
-        style,
-      ]}
+      style={[styles.target, disabled && { opacity: opacity.disabled }, style]}
     >
-      <Text variant="body" weight="semiBold" color={labelColor[variant]}>
-        {label}
-      </Text>
+      {({ pressed }) => (
+        <View
+          style={[styles.face, small && styles.small, !plain && styles.filled, surface(pressed)]}
+        >
+          <Text variant="secondary" weight="semiBold" color={labelColor[variant]}>
+            {label}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
+  // Never stretches: a button is only as wide as its label needs.
+  target: {
+    alignSelf: 'flex-start',
     minHeight: size.touchTarget,
     minWidth: size.touchTarget,
+    justifyContent: 'center',
+  },
+  face: {
+    minHeight: size.button,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: radius.card,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
   },
-  filled: { paddingHorizontal: spacing.lg },
-  text: { alignItems: 'flex-start' },
-  large: { minHeight: size.buttonLarge },
+  small: { minHeight: size.pill },
+  filled: { paddingHorizontal: spacing.md + spacing.xs },
 });

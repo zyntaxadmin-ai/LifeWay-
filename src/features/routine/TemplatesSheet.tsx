@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { getDatabase } from '@/db/client';
 import { insertTask } from '@/db/repositories/tasksRepository';
@@ -21,7 +21,8 @@ import type { Template, TemplateItem } from '@/domain/types';
 import { mutate } from '@/store/mutate';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { Button, Dialog, Divider, Icon, ListRow, SheetContainer, Text, TextField } from '@/ui/components';
+import { Button, Dialog, Icon, ListRow, SheetContainer, Text, TextField } from '@/ui/components';
+import { gap, spacing } from '@/ui/theme';
 import { newId } from '@/utils/id';
 
 import { TaskForm } from './TaskForm';
@@ -208,37 +209,55 @@ export function TemplatesSheet({ visible, date, dayItems, onClose }: TemplatesSh
   };
 
   const itemRow = (item: TemplateItem, onPress?: () => void) => (
-    <View key={item.id}>
-      <ListRow
-        title={item.title}
-        subtitle={item.priority === 'important' ? 'Important' : undefined}
-        right={<Text variant="caption">{formatTime(item.time, timeFormat)}</Text>}
-        onPress={onPress}
-        accessibilityLabel={`Edit ${item.title}`}
-      />
-      <Divider />
-    </View>
+    <ListRow
+      key={item.id}
+      boxed
+      title={item.title}
+      subtitle={item.priority === 'important' ? 'Important' : undefined}
+      right={<Text variant="caption">{formatTime(item.time, timeFormat)}</Text>}
+      onPress={onPress}
+      accessibilityLabel={onPress ? `Edit ${item.title}` : undefined}
+    />
   );
 
   const toAdd = template ? templateItemsToAdd(template.items, dayItems).length : 0;
 
+  // The sheet's Save pill, in the views that write something typed.
+  const action =
+    view.name === 'saveDay'
+      ? { label: 'Save', onPress: () => void saveDay(), disabled: !name.trim() }
+      : view.name === 'edit' && template
+        ? { label: 'Save', onPress: () => void finishEdit(template), disabled: !name.trim() }
+        : view.name === 'item'
+          ? {
+              label: 'Save',
+              onPress: () => void saveItem(view.id, view.item),
+              disabled: !isDraftValid(draft),
+            }
+          : undefined;
+
   return (
     <>
-      <SheetContainer visible={visible} onClose={onClose} onBack={back} title={titles[view.name]}>
+      <SheetContainer
+        visible={visible}
+        onClose={onClose}
+        onBack={back}
+        title={titles[view.name]}
+        action={action}
+      >
         {view.name === 'list' && templates ? (
           <>
             {templates.length === 0 ? <Text color="textSecondary">No templates yet.</Text> : null}
-            <View>
+            <View style={styles.rows}>
               {templates.map((entry) => (
-                <View key={entry.id}>
-                  <ListRow
-                    title={entry.name}
-                    subtitle={entry.items.length === 1 ? '1 item' : `${entry.items.length} items`}
-                    right={<Icon name="chevronRight" size={20} color="textCaption" />}
-                    onPress={() => setView({ name: 'preview', id: entry.id })}
-                  />
-                  <Divider />
-                </View>
+                <ListRow
+                  key={entry.id}
+                  boxed
+                  title={entry.name}
+                  subtitle={entry.items.length === 1 ? '1 item' : `${entry.items.length} items`}
+                  right={<Icon name="chevronRight" size={20} color="textCaption" />}
+                  onPress={() => setView({ name: 'preview', id: entry.id })}
+                />
               ))}
             </View>
             <Button
@@ -254,11 +273,7 @@ export function TemplatesSheet({ visible, date, dayItems, onClose }: TemplatesSh
         ) : null}
 
         {view.name === 'saveDay' ? (
-          <>
-            <TextField inSheet label="Name" value={name} maxLength={NAME_MAX} onChangeText={setName} />
-            <Button large label="Save" disabled={!name.trim()} onPress={() => void saveDay()} />
-            <Button variant="text" label="Back" onPress={() => setView({ name: 'list' })} />
-          </>
+          <TextField inSheet label="Name" value={name} maxLength={NAME_MAX} onChangeText={setName} />
         ) : null}
 
         {view.name === 'preview' && template ? (
@@ -266,40 +281,41 @@ export function TemplatesSheet({ visible, date, dayItems, onClose }: TemplatesSh
             {template.items.length === 0 ? (
               <Text color="textSecondary">This template has no items.</Text>
             ) : (
-              <View>{template.items.map((item) => itemRow(item))}</View>
+              <View style={styles.rows}>{template.items.map((item) => itemRow(item))}</View>
             )}
             {template.items.length > 0 && toAdd === 0 ? (
               <Text variant="caption">Everything here is already on this day.</Text>
             ) : null}
-            <Button large label="Apply to this day" disabled={toAdd === 0} onPress={() => void apply(template)} />
-            <Button variant="secondary" label="Edit" onPress={() => openEdit(template)} />
-            <Button variant="text" label="Back" onPress={() => setView({ name: 'list' })} />
+            <View style={styles.actions}>
+              <Button
+                label="Apply to this day"
+                disabled={toAdd === 0}
+                onPress={() => void apply(template)}
+              />
+              <Button variant="outline" label="Edit" onPress={() => openEdit(template)} />
+            </View>
           </>
         ) : null}
 
         {view.name === 'edit' && template ? (
           <>
             <TextField inSheet label="Name" value={name} maxLength={NAME_MAX} onChangeText={setName} />
-            <View>{template.items.map((item) => itemRow(item, () => openItem(template.id, item)))}</View>
-            <Button variant="text" label="Add item" onPress={() => openItem(template.id, null)} />
-            <Button large label="Done" disabled={!name.trim()} onPress={() => void finishEdit(template)} />
-            <Button variant="quiet" label="Delete template" onPress={() => setConfirming('template')} />
+            <View style={styles.rows}>
+              {template.items.map((item) => itemRow(item, () => openItem(template.id, item)))}
+            </View>
+            <View style={styles.actions}>
+              <Button label="Add item" onPress={() => openItem(template.id, null)} />
+              <Button variant="quiet" label="Delete template" onPress={() => setConfirming('template')} />
+            </View>
           </>
         ) : null}
 
         {view.name === 'item' ? (
           <>
             <TaskForm draft={draft} onChange={setDraft} />
-            <Button
-              large
-              label="Save"
-              disabled={!isDraftValid(draft)}
-              onPress={() => void saveItem(view.id, view.item)}
-            />
             {view.item ? (
               <Button variant="quiet" label="Delete item" onPress={() => setConfirming('item')} />
             ) : null}
-            <Button variant="text" label="Back" onPress={() => setView({ name: 'edit', id: view.id })} />
           </>
         ) : null}
       </SheetContainer>
@@ -316,3 +332,8 @@ export function TemplatesSheet({ visible, date, dayItems, onClose }: TemplatesSh
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  rows: { gap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: gap.card },
+});

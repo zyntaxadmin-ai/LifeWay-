@@ -6,30 +6,41 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { BackHandler, StyleSheet } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { motion, opacity, radius, size, spacing, screenPadding } from '../theme';
+import { gap, motion, opacity, radius, screenPadding, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
+import { Button } from './Button';
+import { IconButton } from './IconButton';
 import { Text } from './Text';
 
 type SheetContainerProps = {
   visible: boolean;
   onClose: () => void;
   title?: string;
-  /** What Android back does inside a sheet with more than one view. */
+  /** The sheet's main action, a small pill at the top right. */
+  action?: { label: string; onPress: () => void; disabled?: boolean };
+  /** For a sheet with more than one view: shows a back arrow, and Android back does the same. */
   onBack?: () => void;
   children: ReactNode;
 };
 
-export function SheetContainer({ visible, onClose, onBack, title, children }: SheetContainerProps) {
+export function SheetContainer({
+  visible,
+  onClose,
+  onBack,
+  title,
+  action,
+  children,
+}: SheetContainerProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const sheet = useRef<BottomSheetModal>(null);
   const timing = useBottomSheetTimingConfigs({
     duration: motion.sheet,
-    easing: Easing.out(Easing.ease),
+    easing: Easing.out(Easing.cubic),
   });
 
   // dismiss() on a sheet that is not open leaves it unable to open, so track it.
@@ -88,7 +99,7 @@ export function SheetContainer({ visible, onClose, onBack, title, children }: Sh
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
       topInset={insets.top}
-      backgroundStyle={{ backgroundColor: colors.surface, borderRadius: radius.large }}
+      backgroundStyle={{ backgroundColor: colors.surface, borderRadius: radius.sheet }}
       handleIndicatorStyle={{ backgroundColor: colors.border, width: size.sheetHandle }}
     >
       <BottomSheetScrollView
@@ -96,9 +107,17 @@ export function SheetContainer({ visible, onClose, onBack, title, children }: Sh
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.md }]}
       >
         {title ? (
-          <Text variant="sectionHeading" accessibilityRole="header">
-            {title}
-          </Text>
+          <View style={styles.header}>
+            {onBack ? (
+              <View style={styles.back}>
+                <IconButton icon="chevronLeft" accessibilityLabel="Back" onPress={onBack} />
+              </View>
+            ) : null}
+            <Text variant="sectionHeading" accessibilityRole="header" style={styles.title}>
+              {title}
+            </Text>
+            {action ? <Button small variant="primary" {...action} /> : null}
+          </View>
         ) : null}
         {children}
       </BottomSheetScrollView>
@@ -107,5 +126,8 @@ export function SheetContainer({ visible, onClose, onBack, title, children }: Sh
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: screenPadding, paddingTop: spacing.sm, gap: spacing.md },
+  content: { paddingHorizontal: screenPadding, gap: gap.card },
+  header: { flexDirection: 'row', alignItems: 'center', minHeight: size.touchTarget, gap: spacing.xs },
+  back: { marginLeft: -spacing.md + spacing.xs },
+  title: { flex: 1 },
 });

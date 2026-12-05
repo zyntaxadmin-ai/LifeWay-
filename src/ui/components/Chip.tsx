@@ -1,13 +1,14 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, size, spacing } from '../theme';
+import { opacity, radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { Text } from './Text';
 
 type ChipProps = {
   label: string;
-  selected: boolean;
   onPress: () => void;
+  /** Leave out for a chip that only does something, such as a quick pick. */
+  selected?: boolean;
   accessibilityLabel?: string;
 };
 
@@ -17,20 +18,12 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: ChipProps
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ selected }}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      style={styles.target}
+      style={({ pressed }) => [styles.target, pressed && { opacity: opacity.pressed }]}
     >
-      <View
-        style={[
-          styles.chip,
-          {
-            backgroundColor: selected ? colors.primary : colors.surface,
-            borderColor: selected ? colors.primary : colors.border,
-          },
-        ]}
-      >
-        <Text variant="secondary" weight="medium" color={selected ? 'onPrimary' : 'text'}>
+      <View style={[styles.chip, { backgroundColor: selected ? colors.primaryTint : colors.field }]}>
+        <Text variant="secondary" weight="medium" color={selected ? 'primary' : 'text'}>
           {label}
         </Text>
       </View>
@@ -41,10 +34,11 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: ChipProps
 const styles = StyleSheet.create({
   target: { minHeight: size.touchTarget, minWidth: size.touchTarget, justifyContent: 'center' },
   chip: {
+    minHeight: size.pill,
     alignItems: 'center',
-    borderWidth: size.hairline,
+    justifyContent: 'center',
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
   },
 });

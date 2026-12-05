@@ -27,6 +27,43 @@ export function emptyDraft(time: TimeString, date: DateString): TaskDraft {
   };
 }
 
+/** The repeat choice of the last task added, offered again for the next one. */
+export type RepeatChoice = { repeatType: RepeatType; weekdaysMask: number };
+
+/**
+ * The form for a new task. It repeats daily until another choice has been made.
+ * A remembered "once" is on the day being looked at.
+ */
+export function newTaskDraft(
+  time: TimeString,
+  date: DateString,
+  last: RepeatChoice | null,
+): TaskDraft {
+  const draft = emptyDraft(time, date);
+  if (!last) return { ...draft, repeatType: 'daily' };
+  const days = last.repeatType === 'weekdays' && (last.weekdaysMask & EVERY_DAY_MASK) !== 0;
+  return {
+    ...draft,
+    repeatType: last.repeatType,
+    weekdaysMask: days ? last.weekdaysMask & EVERY_DAY_MASK : draft.weekdaysMask,
+  };
+}
+
+/** Reads a stored repeat choice. null means none was stored, or it cannot be read. */
+export function parseRepeatChoice(raw: string | null): RepeatChoice | null {
+  if (raw === null) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<RepeatChoice> | null;
+    const repeatType = value?.repeatType;
+    const weekdaysMask = value?.weekdaysMask;
+    if (repeatType !== 'once' && repeatType !== 'daily' && repeatType !== 'weekdays') return null;
+    if (typeof weekdaysMask !== 'number' || !Number.isInteger(weekdaysMask)) return null;
+    return { repeatType, weekdaysMask };
+  } catch {
+    return null;
+  }
+}
+
 export function draftFromTask(task: Task, date: DateString): TaskDraft {
   return {
     title: task.title,

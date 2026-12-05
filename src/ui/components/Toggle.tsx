@@ -10,6 +10,28 @@ import Animated, {
 import { motion, opacity, radius, size } from '../theme';
 import { useTheme } from '../useTheme';
 
+const TRAVEL = size.toggleWidth - size.toggleThumb - size.toggleInset * 2;
+
+/** The drawn switch on its own, for a control that is pressable as a whole. */
+export function Switch({ value }: { value: boolean }) {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const position = useSharedValue(value ? TRAVEL : 0);
+
+  useEffect(() => {
+    const target = value ? TRAVEL : 0;
+    position.value = reduceMotion ? target : withTiming(target, { duration: motion.toggle });
+  }, [value, reduceMotion, position]);
+
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
+
+  return (
+    <Animated.View style={[styles.track, { backgroundColor: value ? colors.primary : colors.control }]}>
+      <Animated.View style={[styles.thumb, { backgroundColor: colors.onPrimary }, thumb]} />
+    </Animated.View>
+  );
+}
+
 type ToggleProps = {
   value: boolean;
   onChange: (value: boolean) => void;
@@ -17,20 +39,7 @@ type ToggleProps = {
   disabled?: boolean;
 };
 
-const TRAVEL = size.toggleWidth - size.toggleThumb - size.toggleInset * 2;
-
 export function Toggle({ value, onChange, accessibilityLabel, disabled }: ToggleProps) {
-  const { colors } = useTheme();
-  const reduceMotion = useReducedMotion();
-  const position = useSharedValue(value ? TRAVEL : 0);
-
-  useEffect(() => {
-    const target = value ? TRAVEL : 0;
-    position.value = reduceMotion ? target : withTiming(target, { duration: motion.fade });
-  }, [value, reduceMotion, position]);
-
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
-
   return (
     <Pressable
       accessibilityRole="switch"
@@ -40,18 +49,14 @@ export function Toggle({ value, onChange, accessibilityLabel, disabled }: Toggle
       onPress={() => onChange(!value)}
       style={[styles.target, disabled && { opacity: opacity.disabled }]}
     >
-      <Animated.View
-        style={[styles.track, { backgroundColor: value ? colors.primary : colors.textCaption }]}
-      >
-        <Animated.View style={[styles.thumb, { backgroundColor: colors.onPrimary }, thumb]} />
-      </Animated.View>
+      <Switch value={value} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   target: {
-    width: size.toggleWidth,
+    minWidth: size.touchTarget,
     height: size.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',

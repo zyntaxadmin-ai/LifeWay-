@@ -1,28 +1,13 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { radius, size, spacing } from '../theme';
+import { radius, shadow, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 
-type CardProps = ViewProps & { large?: boolean };
-
-export function Card({ large, style, ...rest }: CardProps) {
+export function Card({ style, ...rest }: ViewProps) {
   const { colors } = useTheme();
-  return (
-    <View
-      {...rest}
-      style={[
-        styles.card,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          borderRadius: large ? radius.large : radius.card,
-        },
-        style,
-      ]}
-    />
-  );
+  return <View {...rest} style={[styles.card, shadow.card, { backgroundColor: colors.surface }, style]} />;
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: size.hairline, padding: spacing.md },
+  card: { borderRadius: radius.card, padding: spacing.md },
 });

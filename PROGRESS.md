@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 1 | Foundation | Finished |
 | 2 | Routine | Finished |
+| 2.5 | UI rework | Finished |
 | 3 | Workout | Next |
 | 4 | Streak | Not started |
 | 5 | Insights, Settings, security, backup | Not started |
@@ -38,7 +39,36 @@
 - Domain logic in `recurrence.ts`, `taskDraft.ts`, `focusTimer.ts`, with tests.
 - New shared components: `AddButton`, `Dialog`, `Stepper`, `TextField`, `TimeField`.
 
+## What phase 2.5 delivered
+
+- Tokens rebuilt to section 13 of the brief: tinted background, white cards with
+  soft depth, deep blue hero, new shape, type and motion values.
+- Shared components rebuilt: `Button`, `Chip`, `SegmentedControl`, `Card`,
+  `ProgressBar`, `SheetContainer`, `TickCircle`, `Toggle`, `TopBar`, `Screen`,
+  `AddButton`, `TextField`, `TimeField`, `Stepper`, `Dialog`, `ListRow`.
+- New: `TaskCard`, `FloatingTabBar`, `ToggleTile`, `DayCircle`, `Rise`.
+- Routine screen: date header, rank card, week strip of cards, day heading with
+  progress, carried over card, one card per task ordered by time with done last,
+  virtualized list.
+- Add task sheet: quick picks, time field with the system picker, repeat beside it,
+  day circles, reminder and important tiles, Save at the top, remembered repeat,
+  save and add another.
+- Templates, review, carried over and focus restyled.
+- The rank card shows a fixed placeholder (Warrior, 0 Aura) until phase 5.
+
 ## Verified
+
+Phase 2.5:
+
+- Typecheck and 61 unit tests pass.
+- The Android JavaScript bundle exports.
+- Routine, add task, templates, review and focus were looked at in a temporary web
+  preview at 360 wide, in light theme; Routine also in dark. The preview used a
+  browser database in place of expo-sqlite.
+- Not done: a cloud APK build or a device run. The system time picker, motion
+  smoothness, shadows, keyboard in sheets and Android back need a device.
+
+Earlier phases:
 
 - Typecheck and 55 unit tests pass (dates, settings, migrations, recurrence,
   focus timer, routine storage), also under other timezones.
@@ -88,19 +118,34 @@
   shows a line to reopen it.
 - Writes go through one queue (`src/db/write.ts`, `src/store/mutate.ts`).
 
+### Phase 2.5
+
+- The design canvas linked in the brief could not be opened, so the written spec in
+  section 13 was followed.
+- Existing data models and domain rules are unchanged. Two additions serve the new
+  UI: `orderForDay` (the same comparison, over the whole day) and the remembered
+  repeat choice, stored in the `settings` table under `last_repeat`.
+- Added `@react-native-community/datetimepicker` for the system time picker. It is a
+  native module, so a new APK build is needed.
+- The floating tab bar is up to 290 wide and narrows on small screens (256 at 360)
+  so the add button fits beside it.
+- Section 13 gives light colors only. Dark theme keeps the section 4 dark base with
+  the new shapes. `control`, `border`, `divider` and the on-deep colors are chosen
+  here.
+- Quick pick times: Wake up 06:00, Drink water 09:00, Exercise 17:00, Study 19:00,
+  Sleep 22:30.
+- Cards that change place glide using a transform only (`SlidingCell`). The tick
+  still draws with its stroke, as the brief asks.
+- The rank card gradient is drawn with react-native-svg; no gradient library.
+- The focus minutes control keeps its stepper. "No steppers" applies to task time.
+
 ## Open items
 
 - The reminder switch saves the flag only. Nothing is scheduled until phase 6.
-- Contrast: some colors fixed by the brief are below 4.5:1. They are used as
-  specified. Ratios and values that would pass:
-
-  | Pair | Now | Could use |
-  | --- | --- | --- |
-  | Light caption on white / backgroundAlt | 4.35 / 4.09 | `#667285` (4.87 / 4.57) |
-  | Light slip text on slip fill | 3.38 | `#56657B` (4.59) |
-  | Light primary text on primaryTint | 4.12 | `#2A63C7` (4.94) |
-  | Dark primary text on background / surface / tint | 3.76 / 3.37 / 2.94 | `#79A6F0` for text only (7.20 / 6.46 / 5.63) |
-
+- Contrast: some pairs are below 4.5:1 and are used as the brief gives them. Blue
+  text on the tint (`#2F6FDE` on `#E3ECFC`) is about 4:1; `#2A63C7` would pass.
+  Dark theme blue text on dark surfaces is below 4:1; `#79A6F0` for text would
+  pass.
 - The manifest still requests `INTERNET`, which Expo adds by default. The app makes
   no network calls. Removing the permission would enforce that; test on a device
   first.
@@ -110,5 +155,6 @@
 
 ## Next phase
 
-Phase 3, Workout, as described in the brief. `Stepper`, `TextField`, `Dialog`,
-`mutate` and the timestamp approach in `focusTimer.ts` are there to reuse.
+Phase 3, Workout, as described in the brief, in the section 13 design. Reuse
+`Card`, `Chip`, `SheetContainer` (with its Save pill), `Rise`, `Stepper`,
+`ProgressBar`, and `Screen` with `tabbed`.

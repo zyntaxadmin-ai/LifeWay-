@@ -5,7 +5,7 @@ import { Divider, ListRow, Screen, Text, TopBar } from '@/ui/components';
 export function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? '';
   return (
-    <Screen header={<TopBar title="Settings" showBack />} edges={['top', 'left', 'right', 'bottom']}>
+    <Screen header={<TopBar title="Settings" showBack />}>
       <Text variant="sectionHeading" accessibilityRole="header">
         About
       </Text>
