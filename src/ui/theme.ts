@@ -102,6 +102,12 @@ export const size = {
   chartBarRatio: 0.56,
   chartAxisWidth: 24,
   sheetHandle: 32,
+  weekDay: 56,
+  stepperValue: 40,
+  noteField: 80,
+  dialogMaxWidth: 360,
+  /** Sideways travel that counts as a swipe to another week. */
+  swipeDistance: 48,
 } as const;
 
 export const opacity = {

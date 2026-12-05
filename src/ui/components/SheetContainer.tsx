@@ -18,10 +18,12 @@ type SheetContainerProps = {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  /** What Android back does inside a sheet with more than one view. */
+  onBack?: () => void;
   children: ReactNode;
 };
 
-export function SheetContainer({ visible, onClose, title, children }: SheetContainerProps) {
+export function SheetContainer({ visible, onClose, onBack, title, children }: SheetContainerProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const sheet = useRef<BottomSheetModal>(null);
@@ -53,11 +55,11 @@ export function SheetContainer({ visible, onClose, title, children }: SheetConta
   useEffect(() => {
     if (!visible) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
+      (onBack ?? onClose)();
       return true;
     });
     return () => subscription.remove();
-  }, [visible, onClose]);
+  }, [visible, onClose, onBack]);
 
   const backdrop = useCallback(
     (props: BottomSheetBackdropProps) => (

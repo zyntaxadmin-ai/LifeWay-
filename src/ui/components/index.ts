@@ -1,7 +1,9 @@
 // Charts and the calendar are imported from their own files so they load only where used.
+export { AddButton } from './AddButton';
 export { Button } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
+export { Dialog } from './Dialog';
 export { Divider } from './Divider';
 export { EmptyState } from './EmptyState';
 export { Icon } from './Icon';
@@ -11,7 +13,10 @@ export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
 export { SheetContainer } from './SheetContainer';
+export { Stepper } from './Stepper';
 export { Text } from './Text';
+export { TextField } from './TextField';
 export { TickCircle } from './TickCircle';
+export { TimeField } from './TimeField';
 export { Toggle } from './Toggle';
 export { TopBar } from './TopBar';

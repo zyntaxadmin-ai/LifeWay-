@@ -9,8 +9,10 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { getDatabase } from '@/db/client';
+import { configureNotifications } from '@/services/notifications';
 import { useSettingsStore } from '@/store/settingsStore';
-import { Button, Screen, Text } from '@/ui/components';
+import { useUiStore } from '@/store/uiStore';
+import { Button, Dialog, Screen, Text } from '@/ui/components';
 import { appFonts } from '@/ui/fonts';
 import { motion } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
@@ -18,6 +20,7 @@ import { useDayClock } from '@/utils/useDayClock';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 SplashScreen.setOptions({ duration: motion.fade, fade: true });
+configureNotifications();
 
 type DataState = 'loading' | 'ready' | 'failed';
 
@@ -27,6 +30,8 @@ export default function RootLayout() {
   const loadSettings = useSettingsStore((state) => state.load);
   const { scheme, colors } = useTheme();
   useDayClock();
+  const notice = useUiStore((state) => state.notice);
+  const showNotice = useUiStore((state) => state.showNotice);
 
   const openData = useCallback(async () => {
     setData('loading');
@@ -91,6 +96,12 @@ export default function RootLayout() {
             />
           </BottomSheetModalProvider>
         )}
+        <Dialog
+          visible={notice !== null}
+          title={notice ?? ''}
+          onClose={() => showNotice(null)}
+          actions={[{ label: 'Close', onPress: () => showNotice(null) }]}
+        />
       </ThemeProvider>
     </GestureHandlerRootView>
   );

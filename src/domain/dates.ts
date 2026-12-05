@@ -98,6 +98,8 @@ export function weekDates(date: DateString, weekStart: WeekStart): DateString[] 
   return datesInRange(first, addDaysTo(first, 6));
 }
 
+export const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
 const INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
 
 export function weekdayInitials(weekStart: WeekStart): string[] {
@@ -146,6 +148,27 @@ export function formatTime(time: TimeString, timeFormat: TimeFormat): string {
   if (timeFormat === '24') return time;
   const hours = Number(match[1]);
   return `${hours % 12 || 12}:${match[2]} ${hours < 12 ? 'AM' : 'PM'}`;
+}
+
+/** '7 AM' or '07:00', for a group of tasks in the same hour. */
+export function formatHour(hour: number, timeFormat: TimeFormat): string {
+  if (timeFormat === '24') return toTimeString(hour, 0);
+  return `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+export function toTimeString(hours: number, minutes: number): TimeString {
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
+export function timeParts(time: TimeString): { hours: number; minutes: number } {
+  const match = TIME_PATTERN.exec(time);
+  if (!match) throw new RangeError(`Not a time of day: ${time}`);
+  return { hours: Number(match[1]), minutes: Number(match[2]) };
+}
+
+/** 'Fri 4 December' */
+export function formatShortDate(date: DateString): string {
+  return format(parseDate(date), 'EEE d MMMM');
 }
 
 /** The next full hour as 'HH:00'. After 23:00 it wraps to '00:00'. */

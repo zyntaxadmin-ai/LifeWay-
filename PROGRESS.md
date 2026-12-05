@@ -5,8 +5,8 @@
 | Phase | Name | State |
 | --- | --- | --- |
 | 1 | Foundation | Finished |
-| 2 | Routine | Next |
-| 3 | Workout | Not started |
+| 2 | Routine | Finished |
+| 3 | Workout | Next |
 | 4 | Streak | Not started |
 | 5 | Insights, Settings, security, backup | Not started |
 | 6 | Onboarding, notifications, date handling, accessibility, final docs | Not started |
@@ -25,14 +25,30 @@
   Settings screens.
 - Date utilities, the day clock (foreground, midnight, timezone offset) and tests.
 
+## What phase 2 delivered
+
+- Routine tab: progress bar, week strip with sideways swipe, hour timeline, tick
+  with fade and slide, add button, carried over card, day review.
+- Task sheet: view, add, edit, delete (once, only this day, this and all upcoming).
+- Templates: apply (skipping title and time duplicates), save a day, rename, edit
+  items, delete.
+- Focus screen: minutes stepper, countdown from the end timestamp, pause, resume,
+  stop, finished state, saved sessions, end notification, screen kept awake, and
+  return to an open session after the app is closed.
+- Domain logic in `recurrence.ts`, `taskDraft.ts`, `focusTimer.ts`, with tests.
+- New shared components: `AddButton`, `Dialog`, `Stepper`, `TextField`, `TimeField`.
+
 ## Verified
 
-- Typecheck and unit tests pass (dates, settings, migrations), also under
-  several timezones.
+- Typecheck and 55 unit tests pass (dates, settings, migrations, recurrence,
+  focus timer, routine storage), also under other timezones.
 - The Android JavaScript bundle exports.
 - The generated manifest has `android:allowBackup="false"`.
 - Screens and components were reviewed in a temporary web preview at 360 wide.
-- Not yet done: a cloud APK build and a run on an Android device.
+- Phase 2 flows were clicked through in that preview, in light and partly in dark
+  theme. The preview used a browser database in place of expo-sqlite.
+- Not yet done: a cloud APK build and a run on an Android device. Notifications,
+  keyboard behavior in sheets, Android back and gestures need a device.
 
 ## Decisions
 
@@ -48,12 +64,33 @@
 - `SheetContainer` tracks whether it is open, because calling dismiss on a closed
   sheet stops it from opening again.
 - Migration tests use the SQLite built into Node (`src/db/testing`).
-- `lock`, `urge`, `onboarding`, `focus`, the other settings screens and
-  `src/services` are added in the phases that build them. Until onboarding exists
+- `lock`, `urge`, `onboarding` and the other settings screens are added in the
+  phases that build them. Until onboarding exists
   the app opens on the first enabled tab.
+
+### Phase 2
+
+- A task's `end_date` is the last day it occurs. The brief says both "before
+  end_date" and "set end_date to the day before"; this reading keeps that day.
+- "This and all upcoming" removes the chosen day and later ones. Completions up to
+  today are otherwise kept. A task with no history left is removed.
+- Editing keeps the task id. A changed repeat rule starts today or later; completed
+  past days stay listed. Past days that were not completed under the old rule are
+  no longer listed. A changed title also shows on past days.
+- A recurring task that has been ended is not offered under Carried over.
+- Time is chosen with hour and minute steppers (minutes step by 5, any value can
+  be typed). No date or time picker library was added.
+- The focus end notification works from this phase, so notification permission is
+  asked at the first timer start. `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM` are
+  declared so it fires on time. Revisit before any Play Store release.
+- The running timer is stored in the `settings` table under `active_focus`, so no
+  schema change was needed. Leaving the Focus screen keeps it running; Routine
+  shows a line to reopen it.
+- Writes go through one queue (`src/db/write.ts`, `src/store/mutate.ts`).
 
 ## Open items
 
+- The reminder switch saves the flag only. Nothing is scheduled until phase 6.
 - Contrast: some colors fixed by the brief are below 4.5:1. They are used as
   specified. Ratios and values that would pass:
 
@@ -73,6 +110,5 @@
 
 ## Next phase
 
-Phase 2, Routine: tasks, recurrence, week strip, timeline, add and edit sheet,
-carry-over, templates, review sheet, focus timer. The reminder flag is stored now
-and scheduled in phase 6.
+Phase 3, Workout, as described in the brief. `Stepper`, `TextField`, `Dialog`,
+`mutate` and the timestamp approach in `focusTimer.ts` are there to reuse.

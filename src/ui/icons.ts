@@ -6,6 +6,7 @@ import Dumbbell from 'lucide-react-native/icons/dumbbell';
 import Flag from 'lucide-react-native/icons/flag';
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import Lock from 'lucide-react-native/icons/lock';
+import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import Settings from 'lucide-react-native/icons/settings';
 import Timer from 'lucide-react-native/icons/timer';
@@ -18,6 +19,7 @@ export const icons = {
   insights: TrendingUp,
   settings: Settings,
   plus: Plus,
+  minus: Minus,
   check: Check,
   timer: Timer,
   lock: Lock,

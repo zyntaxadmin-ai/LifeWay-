@@ -4,7 +4,7 @@ import { opacity, radius, size, spacing, type ColorTokens } from '../theme';
 import { useTheme } from '../useTheme';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'text';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'text' | 'quiet';
 
 type ButtonProps = {
   label: string;
@@ -21,6 +21,7 @@ const labelColor: Record<ButtonVariant, keyof ColorTokens> = {
   secondary: 'text',
   outline: 'primary',
   text: 'primary',
+  quiet: 'text',
 };
 
 export function Button({
@@ -51,6 +52,7 @@ export function Button({
           borderWidth: size.hairline,
         };
       case 'text':
+      case 'quiet':
         return { backgroundColor: colors.transparent, opacity: pressed ? opacity.pressed : 1 };
     }
   };
@@ -64,7 +66,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variant === 'text' ? styles.text : styles.filled,
+        variant === 'text' || variant === 'quiet' ? styles.text : styles.filled,
         large && styles.large,
         surface(pressed),
         disabled && { opacity: opacity.disabled },

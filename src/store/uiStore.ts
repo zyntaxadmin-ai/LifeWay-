@@ -8,6 +8,12 @@ type UiState = {
   timezoneOffset: number;
   /** The day picked on the Routine tab. null follows today. */
   selectedDate: DateString | null;
+  /** Goes up after every change to domain data, so screens read it again. */
+  dataVersion: number;
+  /** A short message to show once, or null. */
+  notice: string | null;
+  dataChanged: () => void;
+  showNotice: (notice: string | null) => void;
   refreshClock: (now?: Date) => void;
   selectDate: (date: DateString) => void;
 };
@@ -16,6 +22,11 @@ export const useUiStore = create<UiState>()((set, get) => ({
   today: today(),
   timezoneOffset: timezoneOffsetMinutes(),
   selectedDate: null,
+  dataVersion: 0,
+  notice: null,
+
+  dataChanged: () => set((state) => ({ dataVersion: state.dataVersion + 1 })),
+  showNotice: (notice) => set({ notice }),
 
   refreshClock: (now = new Date()) => {
     const nextToday = today(now);

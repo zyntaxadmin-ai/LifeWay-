@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { trackers } from '@/features/registry';
+import { useResumeFocus } from '@/features/routine/useResumeFocus';
 import { useSettingsStore } from '@/store/settingsStore';
 import { Icon, Text } from '@/ui/components';
 import { fontFamily, maxFontScale, size, spacing, typography } from '@/ui/theme';
@@ -11,6 +12,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const enabled = useSettingsStore((state) => state.settings.features_enabled);
+  useResumeFocus();
 
   return (
     <Tabs
