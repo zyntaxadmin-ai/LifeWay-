@@ -9,6 +9,7 @@ export type ButtonVariant =
   | 'primary'
   | 'tint'
   | 'outline'
+  | 'outlinePrimary'
   | 'text'
   | 'quiet'
   // The forms used on a deep blue card.
@@ -31,6 +32,7 @@ const labelColor: Record<ButtonVariant, keyof ColorTokens> = {
   primary: 'onPrimary',
   tint: 'primary',
   outline: 'text',
+  outlinePrimary: 'primary',
   text: 'primary',
   quiet: 'textSecondary',
   onDeep: 'deep',
@@ -60,6 +62,12 @@ export function Button({
         return {
           backgroundColor: pressed ? colors.field : colors.transparent,
           borderColor: colors.border,
+          borderWidth: size.outline,
+        };
+      case 'outlinePrimary':
+        return {
+          backgroundColor: pressed ? colors.primaryTint : colors.transparent,
+          borderColor: colors.primary,
           borderWidth: size.outline,
         };
       case 'onDeep':

@@ -8,8 +8,8 @@
 | 2 | Routine | Finished |
 | 2.5 | UI rework | Finished |
 | 3 | Workout | Finished |
-| 4 | Streak | Next |
-| 5 | Insights, Settings, security, backup | Not started |
+| 4 | Streak | Finished |
+| 5 | Insights, Settings, security, backup | Next |
 | 6 | Onboarding, notifications, date handling, accessibility, final docs | Not started |
 
 ## What phase 1 delivered
@@ -64,7 +64,28 @@
 - Domain logic in `workoutStreak.ts` with tests; workout writes and a storage test.
 - `Button` gained three forms for use on a deep blue card.
 
+## What phase 4 delivered
+
+- Streak tab: current streak card (Mark today clean, I slipped, Change), Urge mode
+  button, days not marked card, four stats, month calendar with a day sheet,
+  patterns card, milestone badges, habit name under the title when set and shown.
+- Slip sheet with optional time of day, mood, trigger and place (presets and Other).
+- Urge mode: 60 seconds of breathing, a 10 minute countdown, the replacement list
+  with ticks, and a sheet to add, rename, reorder and delete items.
+- Domain logic in `cleanStreak.ts` and `urge.ts` with tests; streak storage tests.
+- `Button` gained `outlinePrimary`; `TopBar` gained `subtitle`; two chevron icons.
+
 ## Verified
+
+Phase 4:
+
+- Typecheck and 97 unit tests pass. The Android JavaScript bundle exports.
+- The Streak tab (light and dark), slip sheet, restart line, confirmation, both
+  urge steps and the list sheet were looked at in a temporary web preview at 360
+  wide, with sample data in a browser database.
+- Not done: a cloud APK build or a device run. Breathing motion, keeping the
+  screen awake, keyboard in sheets, Android back and reopening after the app is
+  killed need a device.
 
 Phase 3:
 
@@ -167,7 +188,28 @@ Earlier phases:
 - Duration steps by 5 up to 600 minutes; the note is limited to 80 characters.
 - The weekly goal is read from settings; its editor arrives in phase 5.
 
+### Phase 4
+
+- No schema change. Tracking starts the first time the Streak tab is opened
+  (onboarding arrives in phase 6). Days before the start cannot be marked.
+- Days left unmarked within the last seven neither add to nor end a streak, in both
+  current and best streak. Older ones end it.
+- Clean rate counts today as a tracked day even before it is marked.
+- Pattern shares are of slips that have a time, trigger or place. Trigger and place
+  read "Common trigger: Phone."
+- Milestones show as reached against the current streak.
+- Slip in the unmarked days card saves at once; details can be added from the
+  calendar.
+- Section 13 replaces the full width buttons: actions sit on the deep blue card.
+  Urge mode is an outlined button directly under it.
+- The running urge session is stored in the `settings` table under `active_urge`.
+  Leaving with back keeps it; Close and I'm okay now end it. It reopens after a
+  cold start and is dropped an hour after it finishes.
+
 ## Open items
+
+- The habit name can be shown but not yet edited; that arrives with Settings in
+  phase 5, as does the Streak tab lock.
 
 - The reminder switch saves the flag only. Nothing is scheduled until phase 6.
 - Contrast: some pairs are below 4.5:1 and are used as the brief gives them. Blue
@@ -183,6 +225,8 @@ Earlier phases:
 
 ## Next phase
 
-Phase 4, Streak, as described in the brief, in the section 13 design. Reuse
-`MonthCalendar` (it has a `slip` mark), `Card`, `Chip`, `SheetContainer`,
-`Dialog`, and the Workout feature's data hook and actions as the pattern.
+Phase 5: Insights, Settings, security (PIN, biometric, separate Streak lock,
+recents privacy), backup, import and reset, plus section 13.9: the `point_events`
+table, Aura settlement with tests, the Rank screen with ten emblems, the Aura
+chart and real data on the rank card. Backups should leave out `active_focus` and
+`active_urge`.

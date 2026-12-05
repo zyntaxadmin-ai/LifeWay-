@@ -145,6 +145,9 @@ export const size = {
   timeField: 112,
   noteField: 80,
   emblem: 64,
+  breathCircle: 200,
+  /** The breathing circle at rest, as a share of its full size. */
+  breathRest: 0.6,
   dialogMaxWidth: 360,
   /** Sideways travel that counts as a swipe to another week. */
   swipeDistance: 48,

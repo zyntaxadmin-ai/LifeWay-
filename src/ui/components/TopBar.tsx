@@ -9,6 +9,8 @@ type TopBarProps = {
   title: string;
   /** A small line above the title, such as the weekday above a date. */
   caption?: string;
+  /** A small line below the title. */
+  subtitle?: string;
   showBack?: boolean;
   /** Insights and Settings, shown on every tab screen. */
   showActions?: boolean;
@@ -17,7 +19,7 @@ type TopBarProps = {
 // The round buttons are smaller than their touch targets; this lines them up with the padding.
 const OVERHANG = (size.touchTarget - size.button) / 2;
 
-export function TopBar({ title, caption, showBack, showActions }: TopBarProps) {
+export function TopBar({ title, caption, subtitle, showBack, showActions }: TopBarProps) {
   const router = useRouter();
   return (
     <View style={styles.bar}>
@@ -34,11 +36,12 @@ export function TopBar({ title, caption, showBack, showActions }: TopBarProps) {
       <View
         accessible
         accessibilityRole="header"
-        accessibilityLabel={caption ? `${caption}, ${title}` : title}
+        accessibilityLabel={[caption, title, subtitle].filter(Boolean).join(', ')}
         style={styles.titles}
       >
         {caption ? <Text variant="caption">{caption}</Text> : null}
         <Text variant="screenTitle">{title}</Text>
+        {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
       </View>
       {showActions ? (
         <View style={styles.actions}>

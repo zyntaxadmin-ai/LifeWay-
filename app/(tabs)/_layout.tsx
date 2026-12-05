@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 
 import { trackers } from '@/features/registry';
 import { useResumeFocus } from '@/features/routine/useResumeFocus';
+import { useResumeUrge } from '@/features/streak/useResumeUrge';
 import { useSettingsStore } from '@/store/settingsStore';
 import { FloatingTabBar, type TabItem } from '@/ui/components';
 import { useTheme } from '@/ui/useTheme';
@@ -38,6 +39,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const enabled = useSettingsStore((state) => state.settings.features_enabled);
   useResumeFocus();
+  useResumeUrge();
 
   return (
     <Tabs
