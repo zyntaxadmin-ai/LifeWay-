@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -18,7 +18,8 @@ import {
 import { addMonthsTo, monthOf, type DateString, type MonthString } from '@/domain/dates';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { Button, Card, Dialog, Rise, Screen, Text, TopBar } from '@/ui/components';
+import { selectStreakOpen, useLockStore } from '@/store/lockStore';
+import { Button, Card, Dialog, EmptyState, Rise, Screen, Text, TopBar } from '@/ui/components';
 import { MonthCalendar, type DayMark } from '@/ui/components/MonthCalendar';
 import { spacing } from '@/ui/theme';
 
@@ -44,7 +45,7 @@ const SPOKEN: Partial<Record<CleanDayState, string>> = {
   unmarked: 'not marked',
 };
 
-export function StreakScreen() {
+function StreakContent() {
   const router = useRouter();
   const today = useUiStore((state) => state.today);
   const weekStart = useSettingsStore((state) => state.settings.week_start);
@@ -209,3 +210,30 @@ const styles = StyleSheet.create({
   urge: { alignSelf: 'stretch' },
   patterns: { gap: spacing.xs },
 });
+
+/**
+ * The Streak tab. With its own lock on, nothing about the streak is read or drawn
+ * until it is opened, and it closes again after the app was in the background or
+ * the user was away from the tab for a minute.
+ */
+export function StreakScreen() {
+  const router = useRouter();
+  const lockOn = useSettingsStore((state) => state.settings.streak_lock_enabled);
+  const open = useLockStore(selectStreakOpen);
+
+  useFocusEffect(
+    useCallback(() => {
+      useLockStore.getState().enterStreak(Date.now());
+      return () => useLockStore.getState().leaveStreak(Date.now());
+    }, []),
+  );
+
+  if (lockOn && !open) {
+    return (
+      <Screen tabbed header={<TopBar title="Streak" showActions />}>
+        <EmptyState message="Streak is locked." actionLabel="Unlock" onAction={() => router.push('/lock')} />
+      </Screen>
+    );
+  }
+  return <StreakContent />;
+}

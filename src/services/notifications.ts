@@ -1,7 +1,12 @@
 import * as Notifications from 'expo-notifications';
 
-// Phase 2 only needs the focus timer. Reminders are added in phase 6.
+// Reminders are scheduled in phase 6. Settings can already ask for permission.
 const FOCUS_CHANNEL = 'focus';
+const CHANNELS = [
+  { id: 'routine', name: 'Routine' },
+  { id: 'workout', name: 'Workout' },
+  { id: 'streak', name: 'Check in' },
+] as const;
 
 export function configureNotifications(): void {
   Notifications.setNotificationHandler({
@@ -53,5 +58,46 @@ export async function cancelNotification(id: string | null): Promise<void> {
     await Notifications.cancelScheduledNotificationAsync(id);
   } catch {
     // It has already fired or never existed.
+  }
+}
+
+export type NotificationAccess = 'granted' | 'blocked' | 'undetermined';
+
+export async function notificationAccess(): Promise<NotificationAccess> {
+  try {
+    const permission = await Notifications.getPermissionsAsync();
+    if (permission.granted) return 'granted';
+    return permission.canAskAgain ? 'undetermined' : 'blocked';
+  } catch {
+    return 'undetermined';
+  }
+}
+
+/**
+ * Asks for permission, the first time a reminder is turned on. Android 13 only
+ * shows the question once a channel exists, so the channels are made first.
+ */
+export async function requestNotificationAccess(): Promise<NotificationAccess> {
+  try {
+    for (const channel of CHANNELS) {
+      await Notifications.setNotificationChannelAsync(channel.id, {
+        name: channel.name,
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    }
+    await allowed();
+  } catch {
+    // The access check below reports what is true.
+  }
+  return notificationAccess();
+}
+
+/** Cancels every scheduled notification, such as after all data is reset. */
+export async function cancelAllNotifications(): Promise<void> {
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    await Notifications.dismissAllNotificationsAsync();
+  } catch {
+    // Nothing was scheduled.
   }
 }

@@ -5,11 +5,16 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { getDatabase } from '@/db/client';
+import { LockGate } from '@/features/lock/LockGate';
+import { PrivacyCover } from '@/features/lock/PrivacyCover';
+import { useAuraSettlement } from '@/features/rank/useAuraSettlement';
 import { configureNotifications } from '@/services/notifications';
+import { hasPin } from '@/services/security';
+import { useLockStore } from '@/store/lockStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 import { Button, Dialog, Screen, Text } from '@/ui/components';
@@ -30,13 +35,21 @@ export default function RootLayout() {
   const loadSettings = useSettingsStore((state) => state.load);
   const { scheme, colors } = useTheme();
   useDayClock();
+  useAuraSettlement();
+  const locked = useLockStore((state) => state.appLocked);
   const notice = useUiStore((state) => state.notice);
   const showNotice = useUiStore((state) => state.showNotice);
 
   const openData = useCallback(async () => {
     setData('loading');
     try {
-      await loadSettings(await getDatabase());
+      const db = await getDatabase();
+      await loadSettings(db);
+      // A lock without a PIN could never be opened, so it is switched off.
+      const { settings, set } = useSettingsStore.getState();
+      const lockWorks = !settings.lock_enabled || (await hasPin());
+      if (!lockWorks) await set('lock_enabled', false);
+      useLockStore.getState().init(settings.lock_enabled && lockWorks);
       setData('ready');
     } catch {
       setData('failed');
@@ -84,15 +97,22 @@ export default function RootLayout() {
           </Screen>
         ) : (
           <BottomSheetModalProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: 'fade',
-                contentStyle: { backgroundColor: colors.background },
-              }}
-            />
+            <View
+              style={styles.root}
+              importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
+            >
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  animation: 'fade',
+                  contentStyle: { backgroundColor: colors.background },
+                }}
+              />
+            </View>
+            <LockGate />
           </BottomSheetModalProvider>
         )}
+        <PrivacyCover />
         <Dialog
           visible={notice !== null}
           title={notice ?? ''}

@@ -76,6 +76,27 @@ export const darkColors: ColorTokens = {
   transparent: 'transparent',
 };
 
+/** The Rank screen backdrop, top to bottom. */
+export const rankBackdrop = { from: '#0E1B3D', to: '#0A1330' } as const;
+
+/**
+ * Colors used only inside the rank emblems. The crimson pair appears in ranks 8
+ * to 10 and nowhere else in the app.
+ */
+export const emblemColors = {
+  white: '#FFFFFF',
+  ice: '#DCE9FF',
+  light: '#8FB3F5',
+  mid: '#2D5FD0',
+  body: '#1B3A8C',
+  navy: '#10224F',
+  glass: 'rgba(255, 255, 255, 0.14)',
+  crimson: '#C0262F',
+  ember: '#E0483C',
+} as const;
+
+export type EmblemColor = keyof typeof emblemColors;
+
 /** The rank card gradient, the only gradient in the app. */
 export const rankGradient = { angle: 145, from: '#1B3A8C', to: '#2D5FD0' } as const;
 
@@ -145,6 +166,11 @@ export const size = {
   timeField: 112,
   noteField: 80,
   emblem: 64,
+  pinDot: 16,
+  pinKey: 56,
+  emblemLarge: 160,
+  /** Five fit in a row at 360 wide, beside the screen padding. */
+  ladderEmblem: 48,
   breathCircle: 200,
   /** The breathing circle at rest, as a share of its full size. */
   breathRest: 0.6,

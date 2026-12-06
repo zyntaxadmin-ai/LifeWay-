@@ -1,18 +1,23 @@
-import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 
-import { Divider, ListRow, Screen, Text, TopBar } from '@/ui/components';
+import { useSettingsStore } from '@/store/settingsStore';
+import { Screen, TopBar } from '@/ui/components';
+
+import { NavRow, SettingsSection } from './rows';
 
 export function SettingsScreen() {
-  const version = Constants.expoConfig?.version ?? '';
+  const router = useRouter();
+  const streakOn = useSettingsStore((state) => state.settings.features_enabled.includes('streak'));
   return (
     <Screen header={<TopBar title="Settings" showBack />}>
-      <Text variant="sectionHeading" accessibilityRole="header">
-        About
-      </Text>
-      <Divider />
-      <ListRow title="LifeWay" subtitle={`Version ${version}`} />
-      <Divider />
-      <Text variant="secondary">All data stays on this device.</Text>
+      <SettingsSection title="Settings">
+        <NavRow title="Security" subtitle="PIN, fingerprint, recent apps" onPress={() => router.push('/settings/security')} />
+        <NavRow title="Notifications" subtitle="Reminders and quiet hours" onPress={() => router.push('/settings/notifications')} />
+        <NavRow title="Preferences" subtitle="Week, theme, time, goals, features" onPress={() => router.push('/settings/preferences')} />
+        {streakOn ? <NavRow title="Streak" onPress={() => router.push('/settings/streak')} /> : null}
+        <NavRow title="Data" subtitle="Backup, import, reset" onPress={() => router.push('/settings/data')} />
+        <NavRow title="About" onPress={() => router.push('/settings/about')} />
+      </SettingsSection>
     </Screen>
   );
 }

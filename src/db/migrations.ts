@@ -1,10 +1,13 @@
-import { SCHEMA_V1 } from './schema';
+import { SCHEMA_V1, SCHEMA_V2 } from './schema';
 import { SEED_V1 } from './seed';
 import type { Database } from './types';
 
 export type Migration = { version: number; sql: string };
 
-export const MIGRATIONS: readonly Migration[] = [{ version: 1, sql: SCHEMA_V1 + SEED_V1 }];
+export const MIGRATIONS: readonly Migration[] = [
+  { version: 1, sql: SCHEMA_V1 + SEED_V1 },
+  { version: 2, sql: SCHEMA_V2 },
+];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;
 

@@ -107,3 +107,19 @@ export async function writeActiveUrge(db: Database, session: UrgeSession | null)
     [ACTIVE_URGE_KEY, JSON.stringify(session)],
   );
 }
+
+/** Saves the habit name and whether it is shown. Tracking starts today if it has not yet. */
+export async function saveHabitName(
+  db: Database,
+  name: string | null,
+  nameHidden: boolean,
+  today: DateString,
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await startTracking(db, today);
+    await db.runAsync('UPDATE quit_habit SET name = ?, display_name = NULL, name_hidden = ? WHERE id = 1', [
+      name,
+      nameHidden ? 1 : 0,
+    ]);
+  });
+}

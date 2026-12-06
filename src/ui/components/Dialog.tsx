@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { opacity, radius, shadow, size, spacing } from '../theme';
@@ -10,18 +11,21 @@ export type DialogAction = {
   onPress: () => void;
   /** Destructive choices are outlined with dark text, never red. */
   quiet?: boolean;
+  disabled?: boolean;
 };
 
 type DialogProps = {
   visible: boolean;
   title: string;
   message?: string;
+  /** Content between the message and the actions, such as a text field. */
+  children?: ReactNode;
   actions: readonly DialogAction[];
   /** Backdrop tap and Android back. */
   onClose: () => void;
 };
 
-export function Dialog({ visible, title, message, actions, onClose }: DialogProps) {
+export function Dialog({ visible, title, message, children, actions, onClose }: DialogProps) {
   const { colors } = useTheme();
   return (
     <Modal
@@ -47,12 +51,14 @@ export function Dialog({ visible, title, message, actions, onClose }: DialogProp
             {title}
           </Text>
           {message ? <Text color="textSecondary">{message}</Text> : null}
+          {children}
           <View style={styles.actions}>
             {actions.map((action) => (
               <Button
                 key={action.label}
                 variant={action.quiet ? 'outline' : 'text'}
                 label={action.label}
+                disabled={action.disabled}
                 onPress={action.onPress}
               />
             ))}

@@ -1,15 +1,8 @@
 import type { Href } from 'expo-router';
 
-import type { DateString } from '@/domain/dates';
+import type { InsightsProvider } from '@/domain/insights';
 import type { FeatureId } from '@/domain/types';
 import type { IconName } from '@/ui/icons';
-
-export type InsightsSection = {
-  summary: string;
-  values: (number | null)[];
-};
-
-export type InsightsProvider = (dates: readonly DateString[]) => Promise<InsightsSection>;
 
 export type TrackerDefinition = {
   id: FeatureId;
@@ -20,8 +13,8 @@ export type TrackerDefinition = {
   /** File name of the screen inside app/(tabs). */
   tabName: string;
   route: Href;
-  /** Loaded on demand so launch does not pay for Insights. null until the tracker has one. */
-  insights: (() => Promise<InsightsProvider>) | null;
+  /** Loaded on demand so launch does not pay for Insights. */
+  insights: () => Promise<InsightsProvider>;
   settings: { title: string; route: Href };
 };
 
@@ -37,8 +30,8 @@ export const trackers: readonly TrackerDefinition[] = [
     icon: 'routine',
     tabName: 'routine',
     route: '/routine',
-    insights: null,
-    settings: { title: 'Preferences', route: '/settings' },
+    insights: () => import('./routine/insights').then((module) => module.routineInsights),
+    settings: { title: 'Preferences', route: '/settings/preferences' },
   },
   {
     id: 'workout',
@@ -47,8 +40,8 @@ export const trackers: readonly TrackerDefinition[] = [
     icon: 'workout',
     tabName: 'workout',
     route: '/workout',
-    insights: null,
-    settings: { title: 'Preferences', route: '/settings' },
+    insights: () => import('./workout/insights').then((module) => module.workoutInsights),
+    settings: { title: 'Preferences', route: '/settings/preferences' },
   },
   {
     id: 'streak',
@@ -57,8 +50,8 @@ export const trackers: readonly TrackerDefinition[] = [
     icon: 'streak',
     tabName: 'streak',
     route: '/streak',
-    insights: null,
-    settings: { title: 'Streak', route: '/settings' },
+    insights: () => import('./streak/insights').then((module) => module.streakInsights),
+    settings: { title: 'Streak', route: '/settings/streak' },
   },
 ];
 

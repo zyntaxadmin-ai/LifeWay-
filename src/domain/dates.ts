@@ -137,6 +137,11 @@ export function formatFullDate(date: DateString): string {
   return format(parseDate(date), 'EEEE, d MMMM');
 }
 
+/** '5 Dec 2026', for a moment in time such as the last backup. */
+export function formatDayFromTime(time: number): string {
+  return format(new Date(time), 'd MMM yyyy');
+}
+
 /** 'December 2026' */
 export function formatMonthTitle(month: MonthString): string {
   return format(parseDate(`${month}-01`), 'MMMM yyyy');

@@ -206,11 +206,36 @@ Earlier phases:
   Leaving with back keeps it; Close and I'm okay now end it. It reopens after a
   cold start and is dropped an hour after it finishes.
 
+## Phase 5: Insights, Settings, security, backup (done)
+
+- Insights: Week/Month, one observation sentence, a section per feature with a line
+  chart. The Streak section and slip-based observation are hidden while its lock is
+  closed.
+- Aura: `point_events` table (schema v2). Events are recomputed from the logs and
+  diffed into storage (unique key date, source, ref), so settlement is idempotent.
+  Daily caps +60 / -30. Running floor of 0 with a 50 point demotion buffer.
+  `aura_from` is stored per feature, so days a feature was off never cost Aura.
+  Rank screen has ten data-driven emblems; the rank card reads real data.
+- Security: PIN is a salted SHA-256 in secure store. Wait after every 5th failure
+  (30 s, doubling); Forgot PIN after 3. Lock on cold start and after 30 s in the
+  background. Streak lock is separate: closes on any background event and after 60 s
+  away from the tab. Setting a PIN from the Streak toggle only locks Streak.
+  Removing the PIN turns off all locks. Recents privacy blocks screenshots and
+  covers the app when not active.
+- Backup: JSON export and validated import, applied in one transaction. Lock
+  settings, `onboarded`, `last_backup_at`, `active_focus`, `active_urge` and
+  `aura_rank_seen` are local only. Reset needs a typed DELETE.
+- Settings: Security, Notifications, Preferences, Streak, Data, About.
+- Recovery note: part of this phase's earlier files was overwritten once by mistake
+  and was restored from the test cache. Typecheck, 170 tests and the Android
+  bundle export pass.
+
 ## Open items
 
-- The habit name can be shown but not yet edited; that arrives with Settings in
-  phase 5, as does the Streak tab lock.
-
+- Import does not yet rebuild scheduled notifications (phase 6).
+- Reset returns to `/`; onboarding arrives in phase 6.
+- The Dialog modal can appear above the lock overlay.
+- The PIN is a single salted SHA-256, not a slow KDF.
 - The reminder switch saves the flag only. Nothing is scheduled until phase 6.
 - Contrast: some pairs are below 4.5:1 and are used as the brief gives them. Blue
   text on the tint (`#2F6FDE` on `#E3ECFC`) is about 4:1; `#2A63C7` would pass.
@@ -225,8 +250,5 @@ Earlier phases:
 
 ## Next phase
 
-Phase 5: Insights, Settings, security (PIN, biometric, separate Streak lock,
-recents privacy), backup, import and reset, plus section 13.9: the `point_events`
-table, Aura settlement with tests, the Rank screen with ten emblems, the Aura
-chart and real data on the rank card. Backups should leave out `active_focus` and
-`active_urge`.
+Phase 6: onboarding, notifications (rolling window, quiet hours), midnight and
+timezone handling, accessibility pass, final README and manual test checklist.

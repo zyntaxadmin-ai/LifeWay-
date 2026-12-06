@@ -110,3 +110,19 @@ CREATE TABLE replacement_actions (
   sort_order INTEGER NOT NULL
 );
 `;
+
+/**
+ * Version 2 adds the Aura ledger. Rows are written by the settlement service,
+ * so the unique key on (date, source, ref) makes settling the same day twice safe.
+ */
+export const SCHEMA_V2 = `
+CREATE TABLE point_events (
+  id TEXT PRIMARY KEY NOT NULL,
+  date TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('task', 'task_missed', 'workout', 'workout_missed', 'clean', 'slip')),
+  ref TEXT NOT NULL DEFAULT '',
+  delta INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX uq_point_events_key ON point_events (date, source, ref);
+`;
