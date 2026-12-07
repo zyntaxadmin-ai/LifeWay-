@@ -16,7 +16,7 @@ No local development environment is needed. Everything below happens in a browse
 ### 1. Create the project on expo.dev
 
 1. Sign up or sign in at https://expo.dev.
-2. Create a new project with the slug `lifeway`.
+2. Create a new project with the slug shown in `app.json` (this repository uses `rohan-87`, owner `orins865s-team`).
 3. Copy the project ID shown on the project overview page.
 4. On GitHub, edit `app.json` and add this inside `"expo"`, after the `"plugins"`
    list (put a comma after the closing `]` of `"plugins"`):

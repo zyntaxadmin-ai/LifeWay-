@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "LifeWay",
-    "slug": "lifeway",
+    "slug": "rohan-87",
     "version": "1.0.0",
     "scheme": "lifeway",
     "orientation": "portrait",
@@ -55,6 +55,12 @@
           "configureAndroidBackup": false
         }
       ]
-    ]
+    ],
+    "owner": "orins865s-team",
+    "extra": {
+      "eas": {
+        "projectId": "38ef4d85-4eae-404d-b61f-a5ecfbcf2edd"
+      }
+    }
   }
 }
