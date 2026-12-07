@@ -127,10 +127,12 @@ bash scripts/check-manifest.sh
 
 ## App icon
 
-The PNG files in `assets/` are rendered from `assets/source/icon.svg`.
-`icon.png` includes the blue background. `adaptive-icon.png` and
-`adaptive-icon-monochrome.png` are the white mark on transparency.
-`splash-icon.png` is the same mark in blue.
+The mark is one continuous line that writes "ll". The editable sources are
+`assets/source/icon.svg` and `assets/source/notification-icon.svg` (a heavier
+cut for very small sizes). `icon.png` includes the blue background.
+`adaptive-icon.png` and `adaptive-icon-monochrome.png` are the white mark on
+transparency, sized to the adaptive icon safe zone. `splash-icon.png` is the same
+mark in blue. `notification-icon.png` is the small cut in white.
 
 ## Manual test checklist
 
