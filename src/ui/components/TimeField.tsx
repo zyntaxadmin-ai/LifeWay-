@@ -1,17 +1,12 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  formatTime,
-  timeParts,
-  toTimeString,
-  type TimeFormat,
-  type TimeString,
-} from '@/domain/dates';
+import { formatTime, type TimeFormat, type TimeString } from '@/domain/dates';
 
 import { opacity, radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { Text } from './Text';
+import { TimePickerDialog } from './TimePickerDialog';
 
 type TimeFieldProps = {
   label: string;
@@ -20,23 +15,12 @@ type TimeFieldProps = {
   timeFormat: TimeFormat;
 };
 
-/** A tappable field that opens the system time picker. */
+/** A tappable field that opens LifeWay's own time picker. */
 export function TimeField({ label, value, onChange, timeFormat }: TimeFieldProps) {
   const { colors } = useTheme();
   const shown = formatTime(value, timeFormat);
 
-  const pick = () => {
-    const { hours, minutes } = timeParts(value);
-    const start = new Date();
-    start.setHours(hours, minutes, 0, 0);
-    DateTimePickerAndroid.open({
-      mode: 'time',
-      value: start,
-      is24Hour: timeFormat === '24',
-      onValueChange: (_event, picked) =>
-        onChange(toTimeString(picked.getHours(), picked.getMinutes())),
-    });
-  };
+  const [open, setOpen] = useState(false);
 
   return (
     <View style={styles.wrap}>
@@ -45,7 +29,7 @@ export function TimeField({ label, value, onChange, timeFormat }: TimeFieldProps
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
         accessibilityHint="Opens the time picker"
-        onPress={pick}
+        onPress={() => setOpen(true)}
         style={({ pressed }) => [
           styles.field,
           { backgroundColor: colors.field },
@@ -56,6 +40,17 @@ export function TimeField({ label, value, onChange, timeFormat }: TimeFieldProps
           {shown}
         </Text>
       </Pressable>
+      <TimePickerDialog
+        visible={open}
+        label={label}
+        value={value}
+        timeFormat={timeFormat}
+        onClose={() => setOpen(false)}
+        onSet={(next) => {
+          setOpen(false);
+          onChange(next);
+        }}
+      />
     </View>
   );
 }

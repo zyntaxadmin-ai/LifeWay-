@@ -163,8 +163,8 @@ Earlier phases:
 - Existing data models and domain rules are unchanged. Two additions serve the new
   UI: `orderForDay` (the same comparison, over the whole day) and the remembered
   repeat choice, stored in the `settings` table under `last_repeat`.
-- Added `@react-native-community/datetimepicker` for the system time picker. It is a
-  native module, so a new APK build is needed.
+- Added `@react-native-community/datetimepicker` for the system time picker. It was
+  replaced after phase 6 by LifeWay's own picker (`TimePickerDialog`) and removed.
 - The floating tab bar is up to 290 wide and narrows on small screens (256 at 360)
   so the add button fits beside it.
 - Section 13 gives light colors only. Dark theme keeps the section 4 dark base with
@@ -252,6 +252,16 @@ Earlier phases:
   text cap were already on every control and were left as they were.
 - README: reminders section (what the person must allow) and the manual test checklist
   for section 11.
+
+## After phase 6: changes from first phone use
+
+- Time picker: `TimeField` opens `TimePickerDialog` (hour grid, then minute grid, AM/PM
+  switch in 12 hour mode) instead of the system dialog. The datetimepicker package is gone.
+- Entrance animation (`Rise`) now replays each time a screen comes into view, because tab
+  screens stay mounted and the old effect ran once. A card that only moves in a list does
+  not replay.
+- Screenshots are blocked while "Hide app content in recent apps" is on (the default).
+  Turn it off in Settings, Security.
 
 ## Verified (phase 6)
 
