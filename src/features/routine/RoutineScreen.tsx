@@ -9,7 +9,7 @@ import type { Task } from '@/domain/types';
 import { RankCard } from '@/features/rank/RankCard';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { AddButton, Button, Card, EmptyState, Rise, Screen, Text, TopBar } from '@/ui/components';
+import { Button, Card, EmptyState, Rise, Screen, Text, TopBar } from '@/ui/components';
 import { gap, screenPadding, spacing, tabBarClearance } from '@/ui/theme';
 
 import { carryToToday, dismissOccurrence, toggleTask } from './actions';
@@ -74,6 +74,14 @@ export function RoutineScreen() {
     [date],
   );
   const close = useCallback(() => setSheet(null), []);
+
+  // The + button in the tab bar opens a new task.
+  const addTaskRequested = useUiStore((state) => state.addTaskRequested);
+  useEffect(() => {
+    if (!addTaskRequested) return;
+    useUiStore.getState().requestAddTask(false);
+    openTask(null);
+  }, [addTaskRequested, openTask]);
 
   // The review reminder opens today's review.
   const reviewRequested = useUiStore((state) => state.reviewRequested);
@@ -151,7 +159,6 @@ export function RoutineScreen() {
         tabbed
         scroll="none"
         header={<TopBar caption={weekday} title={dayAndMonth ?? ''} showActions />}
-        floating={<AddButton accessibilityLabel="Add a task" onPress={() => openTask(null)} />}
       >
         <FlatList
           data={items}

@@ -5,35 +5,77 @@ import { useNotificationTaps } from '@/features/notifications/useNotificationTap
 import { trackers } from '@/features/registry';
 import { useResumeFocus } from '@/features/routine/useResumeFocus';
 import { useResumeUrge } from '@/features/streak/useResumeUrge';
+import type { FeatureId } from '@/domain/types';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useUiStore } from '@/store/uiStore';
 import { FloatingTabBar, type TabItem } from '@/ui/components';
+import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/useTheme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
+type TabDefinition = { name: string; title: string; icon: IconName; feature: FeatureId | null };
+
+/**
+ * The tabs from left to right. Insights is always there; the others follow the
+ * features that are on. The round + button sits between Workout and Insights.
+ */
+const TABS: readonly TabDefinition[] = [
+  ...trackers
+    .filter((tracker) => tracker.id !== 'streak')
+    .map((tracker): TabDefinition => ({
+      name: tracker.tabName,
+      title: tracker.title,
+      icon: tracker.icon,
+      feature: tracker.id,
+    })),
+  { name: 'insights', title: 'Insights', icon: 'insights', feature: null },
+  ...trackers
+    .filter((tracker) => tracker.id === 'streak')
+    .map((tracker): TabDefinition => ({
+      name: tracker.tabName,
+      title: tracker.title,
+      icon: tracker.icon,
+      feature: tracker.id,
+    })),
+];
+
+const isShown = (tab: TabDefinition, enabled: readonly FeatureId[]) =>
+  tab.feature === null || enabled.includes(tab.feature);
+
 function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const enabled = useSettingsStore((store) => store.settings.features_enabled);
-  const items = trackers
-    .filter((tracker) => enabled.includes(tracker.id))
-    .flatMap((tracker): TabItem[] => {
-      const index = state.routes.findIndex((route) => route.name === tracker.tabName);
-      const route = state.routes[index];
-      if (!route) return [];
-      const active = state.index === index;
-      return [
-        {
-          key: route.key,
-          label: tracker.title,
-          icon: tracker.icon,
-          active,
-          onPress: () => {
-            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!active && !event.defaultPrevented) navigateToTab(route.key);
-          },
+
+  const go = (name: string) => {
+    const index = state.routes.findIndex((route) => route.name === name);
+    const route = state.routes[index];
+    if (!route) return;
+    const active = state.index === index;
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (!active && !event.defaultPrevented) navigateToTab(route.key);
+  };
+
+  const items = TABS.filter((tab) => isShown(tab, enabled)).flatMap((tab): TabItem[] => {
+    const index = state.routes.findIndex((route) => route.name === tab.name);
+    const route = state.routes[index];
+    if (!route) return [];
+    return [{ key: route.key, label: tab.title, icon: tab.icon, active: state.index === index, onPress: () => go(tab.name) }];
+  });
+  const shown = TABS.filter((tab) => isShown(tab, enabled));
+  const split = shown.findIndex((tab) => tab.name === 'insights');
+
+  // Adding a task belongs to Routine, so the button is there only while Routine is on.
+  const centerAction = enabled.includes('routine')
+    ? {
+        label: 'Add a task',
+        onPress: () => {
+          useUiStore.getState().requestAddTask(true);
+          go('routine');
         },
-      ];
-    });
-  return <FloatingTabBar items={items} />;
+      }
+    : undefined;
+
+  return <FloatingTabBar items={items} split={split} centerAction={centerAction} />;
 }
 
 export default function TabsLayout() {
@@ -49,14 +91,11 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
-      {trackers.map((tracker) => (
+      {TABS.map((tab) => (
         <Tabs.Screen
-          key={tracker.id}
-          name={tracker.tabName}
-          options={{
-            title: tracker.title,
-            href: enabled.includes(tracker.id) ? undefined : null,
-          }}
+          key={tab.name}
+          name={tab.name}
+          options={{ title: tab.title, href: isShown(tab, enabled) ? undefined : null }}
         />
       ))}
     </Tabs>

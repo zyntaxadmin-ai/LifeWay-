@@ -263,6 +263,15 @@ Earlier phases:
 - Screenshots are blocked while "Hide app content in recent apps" is on (the default).
   Turn it off in Settings, Security.
 
+- Tab bar redesigned after a reference animation: a white bar with a round notch and a
+  floating + button in the middle. Order: Routine, Workout, +, Insights, Streak. Insights is
+  now a tab (moved to `app/(tabs)/insights.tsx`, always shown); the Insights icon left the
+  top bar. A chosen icon fills with a halo, pops and throws six dots; reduce motion turns
+  the effects off. + opens the new task sheet from any tab (`addTaskRequested` in the UI
+  store; Routine reads it). With Routine off there is no + and no notch. The old square add
+  button and `Screen`'s `floating` prop are gone. `tabBarClearance` grew for the button.
+- Not checked on a device: the notch curve and shadow on Android, the spark and pop motion.
+
 ## Verified (phase 6)
 
 - Typecheck passes. New tests: `notificationPlan` (21) and the day clock (4).

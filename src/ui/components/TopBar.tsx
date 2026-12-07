@@ -12,7 +12,7 @@ type TopBarProps = {
   /** A small line below the title. */
   subtitle?: string;
   showBack?: boolean;
-  /** Insights and Settings, shown on every tab screen. */
+  /** Settings, shown on every tab screen. */
   showActions?: boolean;
 };
 
@@ -45,12 +45,6 @@ export function TopBar({ title, caption, subtitle, showBack, showActions }: TopB
       </View>
       {showActions ? (
         <View style={styles.actions}>
-          <IconButton
-            round
-            icon="insights"
-            accessibilityLabel="Insights"
-            onPress={() => router.push('/insights')}
-          />
           <IconButton
             round
             icon="settings"

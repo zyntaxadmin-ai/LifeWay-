@@ -184,7 +184,8 @@ export const size = {
 } as const;
 
 /** Room a tab screen leaves at the bottom for the floating bar. */
-export const tabBarClearance = size.tabBar + size.tabBarMargin * 2;
+/** Room under a tab screen: the bar, its margin and the button that rises above it. */
+export const tabBarClearance = size.tabBar + size.tabBarMargin + size.addButton / 2 + spacing.md;
 
 export const opacity = {
   completed: 0.6,

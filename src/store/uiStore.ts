@@ -15,6 +15,9 @@ type UiState = {
   /** The review reminder was tapped; Routine opens the review sheet and clears it. */
   reviewRequested: boolean;
   requestReview: (requested: boolean) => void;
+  /** The + button was pressed; Routine opens the new task sheet and clears it. */
+  addTaskRequested: boolean;
+  requestAddTask: (requested: boolean) => void;
   dataChanged: () => void;
   showNotice: (notice: string | null) => void;
   refreshClock: (now?: Date) => void;
@@ -29,6 +32,8 @@ export const useUiStore = create<UiState>()((set, get) => ({
   notice: null,
   reviewRequested: false,
   requestReview: (requested) => set({ reviewRequested: requested }),
+  addTaskRequested: false,
+  requestAddTask: (requested) => set({ addTaskRequested: requested }),
 
   dataChanged: () => set((state) => ({ dataVersion: state.dataVersion + 1 })),
   showNotice: (notice) => set({ notice }),

@@ -87,7 +87,7 @@ export function InsightsScreen() {
   const endLabel = formatShortMonthDay(today);
 
   return (
-    <Screen header={<TopBar title="Insights" showBack />}>
+    <Screen tabbed header={<TopBar title="Insights" showActions />}>
       <SegmentedControl options={PERIODS} value={period} onChange={setPeriod} accessibilityLabel="Period" />
       {ready ? (
         <>
