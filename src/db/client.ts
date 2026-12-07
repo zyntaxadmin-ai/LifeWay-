@@ -3,7 +3,7 @@ import * as SQLite from 'expo-sqlite';
 import { runMigrations } from './migrations';
 import type { Database } from './types';
 
-export const DATABASE_NAME = 'lifeway.db';
+export const DATABASE_NAME = 'lifeline.db';
 
 let opening: Promise<Database> | null = null;
 

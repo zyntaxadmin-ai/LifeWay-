@@ -32,7 +32,7 @@ export async function exportBackup(): Promise<ExportResult> {
     const db = await getDatabase();
     const version = Constants.expoConfig?.version ?? '';
     const backup = await readBackup(db, SCHEMA_VERSION, version, Date.now());
-    file = new File(Paths.cache, `lifeway-backup-${today()}.json`);
+    file = new File(Paths.cache, `lifeline-backup-${today()}.json`);
     file.create({ overwrite: true });
     await file.write(JSON.stringify(backup));
     await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export backup' });

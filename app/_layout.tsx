@@ -95,7 +95,7 @@ export default function RootLayout() {
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         {data === 'failed' ? (
           <Screen footer={<Button label="Try again" onPress={() => void openData()} />}>
-            <Text>LifeWay could not open its data.</Text>
+            <Text>Life Line could not open its data.</Text>
           </Screen>
         ) : (
           <BottomSheetModalProvider>

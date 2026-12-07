@@ -14,7 +14,10 @@ export function StepWelcome() {
     <OnboardingFrame step={1} footer={<Button variant="primary" label="Next" onPress={() => router.push('/onboarding/step2')} />}>
       <Card style={[styles.hero, shadow.hero, { backgroundColor: colors.deep }]}>
         <Text variant="numberLarge" color="onPrimary" accessibilityRole="header">
-          LifeWay
+          Life Line
+        </Text>
+        <Text variant="sectionHeading" color="onPrimary">
+          Build discipline & Aura
         </Text>
         <Text color="onDeepMuted">
           A routine, a workout log and a private streak. Everything stays on this device.

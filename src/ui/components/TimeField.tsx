@@ -15,7 +15,7 @@ type TimeFieldProps = {
   timeFormat: TimeFormat;
 };
 
-/** A tappable field that opens LifeWay's own time picker. */
+/** A tappable field that opens Life Line's own time picker. */
 export function TimeField({ label, value, onChange, timeFormat }: TimeFieldProps) {
   const { colors } = useTheme();
   const shown = formatTime(value, timeFormat);

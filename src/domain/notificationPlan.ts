@@ -143,7 +143,7 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
       add({
         id: `${ID_PREFIX}streak:${date}`,
         channel: 'streak',
-        title: 'LifeWay',
+        title: 'Life Line',
         body: 'Time to check in.',
         target: 'streak',
         date,
@@ -158,7 +158,7 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
         add({
           id: `${ID_PREFIX}backup:${date}`,
           channel: 'routine',
-          title: 'LifeWay',
+          title: 'Life Line',
           body: 'Back up your data.',
           target: 'backup',
           date,

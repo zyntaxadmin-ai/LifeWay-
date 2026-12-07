@@ -55,7 +55,7 @@ export async function scheduleFocusEnd(endsAt: number): Promise<string | null> {
     });
     if (!(await allowed()) || endsAt <= Date.now()) return null;
     return await Notifications.scheduleNotificationAsync({
-      content: { title: 'LifeWay', body: 'Focus session finished.' },
+      content: { title: 'Life Line', body: 'Focus session finished.' },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: endsAt,

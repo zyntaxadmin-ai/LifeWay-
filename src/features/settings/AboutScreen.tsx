@@ -9,10 +9,10 @@ export function AboutScreen() {
   const version = Constants.expoConfig?.version ?? '';
   return (
     <Screen header={<TopBar title="About" showBack />}>
-      <SettingsSection title="LifeWay">
+      <SettingsSection title="Life Line">
         <ListRow title="Version" subtitle={version} />
       </SettingsSection>
-      <Text variant="secondary">All data stays on this device.</Text>
+      <Text variant="secondary">Build discipline & Aura. All data stays on this device.</Text>
     </Screen>
   );
 }

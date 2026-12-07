@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "LifeWay",
+    "name": "Life Line",
     "slug": "rohan-87",
     "version": "1.0.0",
-    "scheme": "lifeway",
+    "scheme": "lifeline",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
       "android"
     ],
     "android": {
-      "package": "com.lifeway.app",
+      "package": "com.zyntax.lifeline",
       "versionCode": 1,
       "allowBackup": false,
       "adaptiveIcon": {

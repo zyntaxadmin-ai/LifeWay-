@@ -164,7 +164,7 @@ Earlier phases:
   UI: `orderForDay` (the same comparison, over the whole day) and the remembered
   repeat choice, stored in the `settings` table under `last_repeat`.
 - Added `@react-native-community/datetimepicker` for the system time picker. It was
-  replaced after phase 6 by LifeWay's own picker (`TimePickerDialog`) and removed.
+  replaced after phase 6 by Life Line's own picker (`TimePickerDialog`) and removed.
 - The floating tab bar is up to 290 wide and narrows on small screens (256 at 360)
   so the add button fits beside it.
 - Section 13 gives light colors only. Dark theme keeps the section 4 dark base with
@@ -308,6 +308,16 @@ Earlier phases:
 - `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM` are declared; revisit before any
   Play Store release.
 - Secondary text on the blue tint is about 4.4:1 (`#5E6C8B` on `#E3ECFC`).
+
+## Renamed to Life Line
+
+The app was renamed from LifeWay to **Life Line** (tagline: *Build discipline & Aura*).
+Package id is now `com.zyntax.lifeline`, the link scheme is `lifeline`, the database
+file is `lifeline.db`. The package id is a new app to Android, so it installs beside
+the old build and starts empty. Move data with Settings > Data: back up in the old
+app, restore in the new one (the backup file has no app name, so it restores as is).
+Check the package id is free on the Play Store before the first release; it cannot
+be changed after that.
 
 ## Next phase
 

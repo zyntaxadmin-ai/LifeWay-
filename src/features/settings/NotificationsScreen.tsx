@@ -54,7 +54,7 @@ export function NotificationsScreen() {
     <Screen header={<TopBar title="Notifications" showBack />}>
       {access === 'blocked' ? (
         <View style={styles.note}>
-          <Text>Notifications are turned off for LifeWay in the system settings.</Text>
+          <Text>Notifications are turned off for Life Line in the system settings.</Text>
           <Button variant="outline" label="Open settings" onPress={() => void Linking.openSettings()} />
         </View>
       ) : null}

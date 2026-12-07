@@ -63,7 +63,7 @@ function Cell({ label, accessibilityLabel, selected, onPress }: CellProps) {
 }
 
 /**
- * LifeWay's own time picker: pick the hour, then the minute, in the app's colors.
+ * Life Line's own time picker: pick the hour, then the minute, in the app's colors.
  * Nothing here comes from the phone's system dialog.
  */
 export function TimePickerDialog({ visible, label, value, timeFormat, onClose, onSet }: TimePickerDialogProps) {

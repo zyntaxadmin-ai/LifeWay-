@@ -27,7 +27,7 @@ export async function runMigrations(
   const current = await readSchemaVersion(db);
   const latest = migrations[migrations.length - 1]?.version ?? 0;
   if (current > latest) {
-    throw new Error('This data was saved by a newer version of LifeWay.');
+    throw new Error('This data was saved by a newer version of Life Line.');
   }
   for (const migration of migrations) {
     if (migration.version <= current) continue;

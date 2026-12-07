@@ -1,11 +1,13 @@
-# LifeWay
+# Life Line
+
+*Build discipline & Aura.*
 
 A personal self-discipline app for one user: a routine planner, a workout log and
 a private habit-quit tracker. It works offline and keeps all data on the device.
 No account, no ads, no analytics.
 
 Stack: React Native with Expo (SDK 58), TypeScript in strict mode, Expo Router,
-SQLite. Android first. Package id `com.lifeway.app`.
+SQLite. Android first. Package id `com.zyntax.lifeline`.
 
 Build progress is tracked in [PROGRESS.md](PROGRESS.md).
 
@@ -74,7 +76,7 @@ still copy app data during a direct phone-to-phone transfer. See PROGRESS.md.
 
 Every reminder is a local notification. Nothing is sent anywhere.
 
-- LifeWay keeps a rolling window of the next 7 days, never more than 60
+- Life Line keeps a rolling window of the next 7 days, never more than 60
   notifications. It rebuilds the window when the app starts, comes to the front,
   passes midnight, changes timezone, and after any change to a task, workout,
   Streak entry or reminder setting. Done and dismissed tasks are skipped.
@@ -88,12 +90,12 @@ Every reminder is a local notification. Nothing is sent anywhere.
 
 What the person must allow on the phone:
 
-1. Notifications for LifeWay (Android 13 and newer asks once).
+1. Notifications for Life Line (Android 13 and newer asks once).
 2. Alarms and reminders ("exact alarms"), so the Focus timer and task reminders
    fire on time. On Android 14 this is on by default for apps that ask for
    `USE_EXACT_ALARM`; if a phone has switched it off, turn it on under App info.
 3. Some makers (Xiaomi, Huawei, Samsung "sleeping apps") stop apps in the
-   background. Set LifeWay's battery use to Unrestricted, or the reminders can
+   background. Set Life Line's battery use to Unrestricted, or the reminders can
    arrive late after a restart.
 
 Reminders only refresh while the app runs. If the app is not opened for more than
@@ -137,7 +139,7 @@ Numbers refer to section 11 of the brief where they apply.
 
 ### First launch and onboarding
 
-- [ ] Fresh install opens LifeWay, then Next, then "Choose what to use."
+- [ ] Fresh install opens Life Line, then Next, then "Choose what to use."
 - [ ] The progress bar fills in 3 steps; a back arrow shows on steps 2 and 3 only.
 - [ ] Turning off two features leaves the last one locked on.
 - [ ] A habit name is optional; Finish with it empty works; the name shows under

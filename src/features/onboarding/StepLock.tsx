@@ -140,7 +140,7 @@ export function StepLock() {
           Reminders
         </Text>
         <Card style={styles.reminders}>
-          <Text>LifeWay can remind you about tasks, workouts and check-ins. Reminders are made on this device and never leave it.</Text>
+          <Text>Life Line can remind you about tasks, workouts and check-ins. Reminders are made on this device and never leave it.</Text>
           <View style={styles.choices}>
             <Button
               variant={reminders === 'allowed' ? 'outlinePrimary' : 'outline'}
@@ -155,7 +155,7 @@ export function StepLock() {
           </View>
           {reminders === 'allowed' ? <Text variant="secondary">Reminders are allowed.</Text> : null}
           {reminders === 'blocked' ? (
-            <Text variant="secondary">Notifications are off for LifeWay. You can allow them in the system settings.</Text>
+            <Text variant="secondary">Notifications are off for Life Line. You can allow them in the system settings.</Text>
           ) : null}
           {reminders === 'later' ? (
             <Text variant="secondary">No reminders for now. Turn them on in Settings, Notifications.</Text>

@@ -126,9 +126,9 @@ export type ParsedBackup = {
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; message: string };
 
-const NOT_BACKUP = 'This is not a LifeWay backup file.';
+const NOT_BACKUP = 'This is not a Life Line backup file.';
 const DAMAGED = 'This backup file is damaged. Nothing was changed.';
-const NEWER = 'This backup was made by a newer version of LifeWay. Update the app first.';
+const NEWER = 'This backup was made by a newer version of Life Line. Update the app first.';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

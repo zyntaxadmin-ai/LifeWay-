@@ -45,7 +45,7 @@ export function LockScreen({ title = 'Enter your PIN', onUnlocked, onCancel }: L
   const waiting = remaining > 0;
 
   const fingerprint = async () => {
-    if (await authenticateWithBiometrics('Unlock LifeWay')) unlocked.current();
+    if (await authenticateWithBiometrics('Unlock Life Line')) unlocked.current();
   };
 
   // The prompt opens by itself when fingerprint is on.

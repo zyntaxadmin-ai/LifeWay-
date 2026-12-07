@@ -157,7 +157,7 @@ describe('workout, streak, review and backup reminders', () => {
   it('never names the habit in the streak reminder', () => {
     const plan = planNotifications(base({}, { notif_streak: true }));
     for (const item of plan) {
-      expect(item.title).toBe('LifeWay');
+      expect(item.title).toBe('Life Line');
       expect(item.body).toBe('Time to check in.');
     }
   });

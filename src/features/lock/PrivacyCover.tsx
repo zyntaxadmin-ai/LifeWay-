@@ -7,7 +7,7 @@ import { Text } from '@/ui/components';
 import { useTheme } from '@/ui/useTheme';
 import { useAppState } from '@/utils/useAppState';
 
-const KEY = 'lifeway-privacy';
+const KEY = 'lifeline-privacy';
 
 /**
  * Hides the app in the list of recent apps. The system flag also blocks
@@ -30,7 +30,7 @@ export function PrivacyCover() {
   return (
     <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: colors.deep }]}>
       <Text variant="screenTitle" color="onPrimary">
-        LifeWay
+        Life Line
       </Text>
     </View>
   );

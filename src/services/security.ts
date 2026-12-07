@@ -13,8 +13,8 @@ import {
 
 // The PIN is kept only as a salted hash, in the secure store. It is never logged
 // and never part of a backup.
-const PIN_KEY = 'lifeway_pin';
-const STATE_KEY = 'lifeway_pin_state';
+const PIN_KEY = 'lifeline_pin';
+const STATE_KEY = 'lifeline_pin_state';
 
 const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
