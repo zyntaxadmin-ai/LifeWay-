@@ -9,8 +9,8 @@
 | 2.5 | UI rework | Finished |
 | 3 | Workout | Finished |
 | 4 | Streak | Finished |
-| 5 | Insights, Settings, security, backup | Next |
-| 6 | Onboarding, notifications, date handling, accessibility, final docs | Not started |
+| 5 | Insights, Settings, security, backup | Finished |
+| 6 | Onboarding, notifications, date handling, accessibility, final docs | Finished |
 
 ## What phase 1 delivered
 
@@ -206,7 +206,7 @@ Earlier phases:
   Leaving with back keeps it; Close and I'm okay now end it. It reopens after a
   cold start and is dropped an hour after it finishes.
 
-## Phase 5: Insights, Settings, security, backup (done)
+## What phase 5 delivered
 
 - Insights: Week/Month, one observation sentence, a section per feature with a line
   chart. The Streak section and slip-based observation are hidden while its lock is
@@ -230,25 +230,67 @@ Earlier phases:
   and was restored from the test cache. Typecheck, 170 tests and the Android
   bundle export pass.
 
+## What phase 6 delivered
+
+- Onboarding: three screens (welcome, choose features with an optional private habit
+  name, lock and reminders), a thin progress bar, back arrow on 2 and 3. Choices are
+  held in `onboardingStore` and saved on Finish: enabled features, Aura start day,
+  Streak tracking start, `onboarded`. `app/index.tsx` sends a new or reset app there.
+- Notifications: pure `notificationPlan.ts` builds the 7 day window (max 60, soonest
+  first), skips done or dismissed tasks and passed moments, applies quiet hours
+  (spanning midnight too), and covers workout, streak, review and backup texts.
+  `rebuildNotifications` replaces only reminders whose id starts with `lw:`; the focus
+  end notification is separate. Calls are queued, and reset cancels through the same queue.
+- The window is rebuilt on start, on foreground, after midnight, when the offset
+  changes, and after any data or settings change (`useNotificationWindow`, 500 ms
+  settle). Without permission nothing is scheduled and nothing is asked.
+- Tapping a reminder opens Routine, the review sheet, Workout, Streak or Data
+  (`useNotificationTaps`, also from a cold start).
+- Import and Reset rebuild or clear reminders through the same hook and queue.
+- Accessibility: new `primaryText` token (`#2A63C7` light, `#79A6F0` dark) used for
+  all blue text, which fixes the contrast items below. Labels, roles and the 130 percent
+  text cap were already on every control and were left as they were.
+- README: reminders section (what the person must allow) and the manual test checklist
+  for section 11.
+
+## Verified (phase 6)
+
+- Typecheck passes. New tests: `notificationPlan` (21) and the day clock (4).
+- `expo prebuild` generates a manifest with `allowBackup=false`; the
+  `expo-notifications` library manifest adds `RECEIVE_BOOT_COMPLETED`,
+  `POST_NOTIFICATIONS` and the boot receiver.
+- Not done: a cloud APK build or a device run. Delivery of reminders, reboot
+  survival, the permission question, quiet hours in real time and the review tap need
+  a phone.
+
+## Decisions (phase 6)
+
+- Reminder channels are routine, workout, streak (and focus). Review and backup use the
+  routine channel.
+- Task reminders read "Routine" with the task title; other reminders use the texts
+  from the brief.
+- Review needs Routine on; Workout and Streak reminders need their own feature on.
+  The backup reminder does not depend on a feature.
+- A window that runs out (app not opened for 7 days) is not refilled in the background.
+- "Not now" in onboarding keeps the reminder switches as they are; no notification is
+  scheduled until permission is given.
+- The PIN switch in onboarding turns off through the PIN sheet, so the PIN is checked.
+- "Skip for now" shows only while no lock is on; it finishes like Finish.
+
 ## Open items
 
-- Import does not yet rebuild scheduled notifications (phase 6).
-- Reset returns to `/`; onboarding arrives in phase 6.
 - The Dialog modal can appear above the lock overlay.
 - The PIN is a single salted SHA-256, not a slow KDF.
-- The reminder switch saves the flag only. Nothing is scheduled until phase 6.
-- Contrast: some pairs are below 4.5:1 and are used as the brief gives them. Blue
-  text on the tint (`#2F6FDE` on `#E3ECFC`) is about 4:1; `#2A63C7` would pass.
-  Dark theme blue text on dark surfaces is below 4:1; `#79A6F0` for text would
-  pass.
 - The manifest still requests `INTERNET`, which Expo adds by default. The app makes
-  no network calls. Removing the permission would enforce that; test on a device
-  first.
+  no network calls. Removing the permission would enforce that; test on a device first.
 - Phone-to-phone transfer on Android 12+ is not blocked by `allowBackup=false`.
   A small config plugin with data extraction rules could exclude it.
 - `app.json` has no EAS project ID until the owner adds it (see README).
+- `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM` are declared; revisit before any
+  Play Store release.
+- Secondary text on the blue tint is about 4.4:1 (`#5E6C8B` on `#E3ECFC`).
 
 ## Next phase
 
-Phase 6: onboarding, notifications (rolling window, quiet hours), midnight and
-timezone handling, accessibility pass, final README and manual test checklist.
+None. All six phases are done. Next is a cloud APK build and a run on a phone with
+the checklist in the README.

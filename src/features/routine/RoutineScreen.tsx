@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -74,6 +74,15 @@ export function RoutineScreen() {
     [date],
   );
   const close = useCallback(() => setSheet(null), []);
+
+  // The review reminder opens today's review.
+  const reviewRequested = useUiStore((state) => state.reviewRequested);
+  useEffect(() => {
+    if (!reviewRequested) return;
+    useUiStore.getState().requestReview(false);
+    selectDate(today);
+    setSheet('review');
+  }, [reviewRequested, selectDate, today]);
 
   const renderItem: ListRenderItem<DayItem> = useCallback(
     ({ item, index }) => (

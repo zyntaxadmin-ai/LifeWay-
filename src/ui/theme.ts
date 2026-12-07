@@ -13,6 +13,8 @@ export type ColorTokens = {
   primary: string;
   primaryPressed: string;
   primaryTint: string;
+  /** Blue used for text. Passes 4.5:1 on the background, surface and tint. */
+  primaryText: string;
   /** Selected days and the hero element of a screen. */
   deep: string;
   onPrimary: string;
@@ -39,6 +41,7 @@ export const lightColors: ColorTokens = {
   primary: '#2F6FDE',
   primaryPressed: '#2A63C7',
   primaryTint: '#E3ECFC',
+  primaryText: '#2A63C7',
   deep: '#1B3A8C',
   onPrimary: '#FFFFFF',
   onDeepMuted: '#C9D6F5',
@@ -63,6 +66,7 @@ export const darkColors: ColorTokens = {
   primary: '#2F6FDE',
   primaryPressed: '#2A63C7',
   primaryTint: '#1E2C4A',
+  primaryText: '#79A6F0',
   deep: '#1B3A8C',
   onPrimary: '#FFFFFF',
   onDeepMuted: '#C9D6F5',

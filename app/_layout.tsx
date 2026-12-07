@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { getDatabase } from '@/db/client';
+import { useNotificationWindow } from '@/features/notifications/useNotificationWindow';
 import { LockGate } from '@/features/lock/LockGate';
 import { PrivacyCover } from '@/features/lock/PrivacyCover';
 import { useAuraSettlement } from '@/features/rank/useAuraSettlement';
@@ -62,6 +63,7 @@ export default function RootLayout() {
 
   // If a font fails to load the system font is used, so the app still opens.
   const ready = (fontsLoaded || !!fontError) && data !== 'loading';
+  useNotificationWindow(data === 'ready');
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);

@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 
+import { useNotificationTaps } from '@/features/notifications/useNotificationTaps';
 import { trackers } from '@/features/registry';
 import { useResumeFocus } from '@/features/routine/useResumeFocus';
 import { useResumeUrge } from '@/features/streak/useResumeUrge';
@@ -40,6 +41,7 @@ export default function TabsLayout() {
   const enabled = useSettingsStore((state) => state.settings.features_enabled);
   useResumeFocus();
   useResumeUrge();
+  useNotificationTaps();
 
   return (
     <Tabs

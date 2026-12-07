@@ -14,6 +14,7 @@ import { cancelAllNotifications } from '@/services/notifications';
 import { wipeSecurity } from '@/services/security';
 import { useAuraStore } from '@/store/auraStore';
 import { useLockStore } from '@/store/lockStore';
+import { useOnboardingStore } from '@/store/onboardingStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 import { newId } from '@/utils/id';
@@ -99,6 +100,7 @@ export async function resetEverything(): Promise<boolean> {
     await useSettingsStore.getState().load(db);
     useLockStore.getState().init(false);
     useAuraStore.getState().reset();
+    useOnboardingStore.getState().reset();
     useUiStore.getState().dataChanged();
     return true;
   } catch {

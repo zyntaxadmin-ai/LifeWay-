@@ -12,6 +12,9 @@ type UiState = {
   dataVersion: number;
   /** A short message to show once, or null. */
   notice: string | null;
+  /** The review reminder was tapped; Routine opens the review sheet and clears it. */
+  reviewRequested: boolean;
+  requestReview: (requested: boolean) => void;
   dataChanged: () => void;
   showNotice: (notice: string | null) => void;
   refreshClock: (now?: Date) => void;
@@ -24,6 +27,8 @@ export const useUiStore = create<UiState>()((set, get) => ({
   selectedDate: null,
   dataVersion: 0,
   notice: null,
+  reviewRequested: false,
+  requestReview: (requested) => set({ reviewRequested: requested }),
 
   dataChanged: () => set((state) => ({ dataVersion: state.dataVersion + 1 })),
   showNotice: (notice) => set({ notice }),

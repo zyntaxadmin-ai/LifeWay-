@@ -70,6 +70,35 @@ every run with `scripts/check-manifest.sh`, and stops if it fails.
 `allowBackup` covers cloud backup. On Android 12 and later some manufacturers can
 still copy app data during a direct phone-to-phone transfer. See PROGRESS.md.
 
+## Reminders (notifications)
+
+Every reminder is a local notification. Nothing is sent anywhere.
+
+- LifeWay keeps a rolling window of the next 7 days, never more than 60
+  notifications. It rebuilds the window when the app starts, comes to the front,
+  passes midnight, changes timezone, and after any change to a task, workout,
+  Streak entry or reminder setting. Done and dismissed tasks are skipped.
+- Quiet hours (default 22:00 to 07:00, may span midnight) move a reminder to the
+  moment quiet hours end.
+- Reminders survive a restart: `expo-notifications` registers a boot receiver
+  (`RECEIVE_BOOT_COMPLETED`) that schedules them again.
+- Permission is asked at the end of onboarding or when a reminder is first turned
+  on, never on a plain launch. If it was refused, Settings, Notifications explains
+  and opens the system settings.
+
+What the person must allow on the phone:
+
+1. Notifications for LifeWay (Android 13 and newer asks once).
+2. Alarms and reminders ("exact alarms"), so the Focus timer and task reminders
+   fire on time. On Android 14 this is on by default for apps that ask for
+   `USE_EXACT_ALARM`; if a phone has switched it off, turn it on under App info.
+3. Some makers (Xiaomi, Huawei, Samsung "sleeping apps") stop apps in the
+   background. Set LifeWay's battery use to Unrestricted, or the reminders can
+   arrive late after a restart.
+
+Reminders only refresh while the app runs. If the app is not opened for more than
+7 days, the window runs out, so open it once a week.
+
 ## Project layout
 
 | Path | Contents |
@@ -77,8 +106,9 @@ still copy app data during a direct phone-to-phone transfer. See PROGRESS.md.
 | `app/` | Routes (Expo Router) |
 | `src/domain/` | Pure TypeScript logic with unit tests |
 | `src/db/` | SQLite client, migrations, schema and repositories |
-| `src/features/` | Screens per tracker and the tracker registry |
-| `src/store/` | Zustand stores for settings and UI state |
+| `src/features/` | Screens per tracker, onboarding, notifications and the tracker registry |
+| `src/store/` | Zustand stores for settings, UI state, lock and onboarding |
+| `src/services/` | Notifications and security (PIN, fingerprint) |
 | `src/ui/` | Theme tokens, icons and shared components |
 | `assets/` | App icon and splash images; editable source in `assets/source/icon.svg` |
 
@@ -99,3 +129,68 @@ The PNG files in `assets/` are rendered from `assets/source/icon.svg`.
 `icon.png` includes the blue background. `adaptive-icon.png` and
 `adaptive-icon-monochrome.png` are the white mark on transparency.
 `splash-icon.png` is the same mark in blue.
+
+## Manual test checklist
+
+These need a real Android phone (or an emulator). Tick each one after trying it.
+Numbers refer to section 11 of the brief where they apply.
+
+### First launch and onboarding
+
+- [ ] Fresh install opens LifeWay, then Next, then "Choose what to use."
+- [ ] The progress bar fills in 3 steps; a back arrow shows on steps 2 and 3 only.
+- [ ] Turning off two features leaves the last one locked on.
+- [ ] A habit name is optional; Finish with it empty works; the name shows under
+      the Streak title unless hidden.
+- [ ] Set a PIN; Fingerprint shows only on a phone with one enrolled.
+- [ ] "Lock the Streak tab separately" without a PIN asks for a PIN, and the rest
+      of the app stays unlocked.
+- [ ] "Allow notifications" shows the Android question; "Not now" does not.
+- [ ] Finish lands on the first enabled tab. Killing and reopening does not show
+      onboarding again.
+- [ ] Settings, Data, Reset all data returns to the first onboarding screen.
+
+### Reminders
+
+- [ ] A task with a reminder 2 minutes ahead fires at its time with the task title.
+- [ ] Mark it done first: no notification. Mark it undone: it fires again.
+- [ ] Delete the task or "this and all upcoming": its reminders stop.
+- [ ] Workout reminder reads "Log today's workout." and does not fire once today
+      is logged (Yes or Rest day).
+- [ ] Streak reminder reads "Time to check in." and never names the habit.
+- [ ] Review reminder reads "Review your day." Tapping it opens today's review.
+- [ ] Backup reminder reads "Back up your data." Tapping it opens Data. It is
+      skipped within 6 days of an export.
+- [ ] A reminder set inside quiet hours arrives at the quiet end time.
+- [ ] Restart the phone: upcoming reminders still fire.
+- [ ] Refuse the permission, then turn a reminder on in Settings: the note and
+      "Open settings" button appear.
+
+### Section 11 edge cases
+
+- [ ] Midnight while the app is open: Routine title, progress, carried over card
+      and the week strip move to the new day without a restart.
+- [ ] Change the phone's timezone: today follows the new zone; older logs stay on
+      their dates; no day is doubled or missing.
+- [ ] Turn automatic date and time off and set the date back: nothing is deleted.
+- [ ] Done then undone: the tick clears and the card slides back into place.
+- [ ] Edit the time of a task already done today: it stays done.
+- [ ] Delete a template: tasks made from it stay.
+- [ ] Workout: Yes after Rest on the same day replaces the entry; a Rest day alone
+      never starts or extends a streak.
+- [ ] Streak: marking clean on a day with a slip asks for confirmation; no number
+      is ever negative.
+- [ ] One feature only, an empty database and a first day all show clean states.
+- [ ] Import a damaged file: current data is unchanged and a plain message shows.
+- [ ] Import a file from a newer version: refused with a plain message.
+- [ ] Kill the app during a Focus timer and during Urge mode; reopening shows the
+      right remaining time or the finished state.
+
+### Lock, privacy and text size
+
+- [ ] App lock asks for the PIN after 30 seconds in the background.
+- [ ] Streak asks again after any trip to the background.
+- [ ] Recent apps hide the content and screenshots are blocked.
+- [ ] System font size at the largest setting: no text is cut off up to 130%.
+- [ ] TalkBack reads every control with a clear name.
+- [ ] Dark theme: text is readable on every screen.
