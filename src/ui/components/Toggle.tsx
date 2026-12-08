@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, {
+  interpolateColor,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -24,9 +25,15 @@ export function Switch({ value }: { value: boolean }) {
   }, [value, reduceMotion, position]);
 
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
+  const off = colors.control;
+  const on = colors.primary;
+  const track = useAnimatedStyle(
+    () => ({ backgroundColor: interpolateColor(position.value, [0, TRAVEL], [off, on]) }),
+    [off, on],
+  );
 
   return (
-    <Animated.View style={[styles.track, { backgroundColor: value ? colors.primary : colors.control }]}>
+    <Animated.View style={[styles.track, track]}>
       <Animated.View style={[styles.thumb, { backgroundColor: colors.onPrimary }, thumb]} />
     </Animated.View>
   );

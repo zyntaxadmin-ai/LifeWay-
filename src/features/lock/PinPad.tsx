@@ -1,10 +1,17 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { PIN_LENGTH, typeDigit } from '@/domain/lock';
-import { Text } from '@/ui/components';
-import { gap, motion, opacity, radius, shadow, size, spacing } from '@/ui/theme';
+import { Icon, Press, Text } from '@/ui/components';
+import { gap, motion, opacity, radius, shadow, size, spacing, spring } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
 
 function Dot({ filled }: { filled: boolean }) {
@@ -13,29 +20,46 @@ function Dot({ filled }: { filled: boolean }) {
   const shown = useSharedValue(filled ? 1 : 0);
   useEffect(() => {
     const target = filled ? 1 : 0;
-    shown.value = reduceMotion ? target : withTiming(target, { duration: motion.fade });
+    // A typed digit lands with a small pop; a deleted one just goes.
+    shown.value = reduceMotion
+      ? target
+      : filled
+        ? withSpring(1, spring.pop)
+        : withTiming(0, { duration: motion.fade });
   }, [filled, reduceMotion, shown]);
-  const fill = useAnimatedStyle(() => ({ opacity: shown.value }));
+  const fill = useAnimatedStyle(() => ({
+    opacity: Math.min(1, shown.value),
+    transform: [{ scale: reduceMotion ? 1 : 0.4 + shown.value * 0.6 }],
+  }));
   return (
-    <View style={[styles.dot, { borderColor: colors.control }]}>
+    <View style={[styles.dot, { borderColor: filled ? colors.primary : colors.control }]}>
       <Animated.View style={[styles.dotFill, { backgroundColor: colors.primary }, fill]} />
     </View>
   );
 }
 
 /** Four plain dots, one for each digit typed. */
-export function PinDots({ length }: { length: number }) {
+export function PinDots({ length, wrong = 0 }: { length: number; wrong?: number }) {
+  const reduceMotion = useReducedMotion();
+  const x = useSharedValue(0);
+  // The dots shake their head each time a PIN is refused.
+  useEffect(() => {
+    if (wrong === 0 || reduceMotion) return;
+    const step = (to: number) => withTiming(to, { duration: 55 });
+    x.value = withSequence(step(-12), step(10), step(-7), step(4), step(0));
+  }, [wrong, reduceMotion, x]);
+  const shake = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View
+    <Animated.View
       accessible
       accessibilityLabel={`${length} of ${PIN_LENGTH} digits entered`}
       accessibilityLiveRegion="polite"
-      style={styles.dots}
+      style={[styles.dots, shake]}
     >
       {Array.from({ length: PIN_LENGTH }, (_, index) => (
         <Dot key={index} filled={index < length} />
       ))}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -75,23 +99,23 @@ export function PinPad({ value, onChange, onComplete, disabled }: PinPadProps) {
             key === '' ? (
               <View key={index} style={styles.key} />
             ) : (
-              <Pressable
+              <Press
                 key={key}
                 accessibilityRole="button"
                 accessibilityLabel={key === 'delete' ? 'Delete' : key}
                 disabled={disabled}
                 onPress={() => press(key)}
-                style={({ pressed }) => [
-                  styles.key,
-                  key === 'delete' ? null : [shadow.card, { backgroundColor: colors.surface }],
-                  pressed && { opacity: opacity.pressed },
-                  disabled && { opacity: opacity.disabled },
-                ]}
+                scaleTo={0.9}
+                style={[styles.key, disabled && { opacity: opacity.disabled }]}
               >
-                <Text variant={key === 'delete' ? 'secondary' : 'numberMedium'} color={key === 'delete' ? 'textSecondary' : 'text'}>
-                  {key === 'delete' ? 'Delete' : key}
-                </Text>
-              </Pressable>
+                <View style={[styles.face, key === 'delete' ? null : [shadow.card, { backgroundColor: colors.surface }]]}>
+                  {key === 'delete' ? (
+                    <Icon name="delete" color="textSecondary" />
+                  ) : (
+                    <Text variant="numberMedium">{key}</Text>
+                  )}
+                </View>
+              </Press>
             ),
           )}
         </View>
@@ -101,7 +125,7 @@ export function PinPad({ value, onChange, onComplete, disabled }: PinPadProps) {
 }
 
 const styles = StyleSheet.create({
-  dots: { flexDirection: 'row', gap: spacing.md },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.md },
   dot: {
     width: size.pinDot,
     height: size.pinDot,
@@ -112,11 +136,12 @@ const styles = StyleSheet.create({
   dotFill: { flex: 1 },
   pad: { gap: gap.card },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
-  key: {
-    width: '30%',
-    minHeight: size.pinKey,
+  key: { width: '30%', minHeight: size.pinKey, alignItems: 'center', justifyContent: 'center' },
+  face: {
+    width: size.pinKey,
+    height: size.pinKey,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.card,
   },
 });

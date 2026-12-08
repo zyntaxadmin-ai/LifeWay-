@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { IconName } from '../icons';
 import { opacity, radius, shadow, size, type ColorTokens } from '../theme';
 import { useTheme } from '../useTheme';
 import { Icon } from './Icon';
+import { Press } from './Press';
 
 type IconButtonProps = {
   icon: IconName;
@@ -13,47 +14,41 @@ type IconButtonProps = {
   disabled?: boolean;
   /** A white circle behind the icon, as in screen headers. */
   round?: boolean;
+  /** A quiet circle on a deep blue surface. */
+  onDeep?: boolean;
 };
 
-export function IconButton({
-  icon,
-  accessibilityLabel,
-  onPress,
-  color,
-  disabled,
-  round,
-}: IconButtonProps) {
+export function IconButton({ icon, accessibilityLabel, onPress, color, disabled, round, onDeep }: IconButtonProps) {
   const { colors } = useTheme();
+  const circled = round || onDeep;
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.target,
-        pressed && { opacity: opacity.pressed },
-        disabled && { opacity: opacity.disabled },
-      ]}
+      scaleTo={0.88}
+      style={[styles.target, disabled && { opacity: opacity.disabled }]}
     >
-      <View style={round ? [styles.circle, shadow.card, { backgroundColor: colors.surface }] : null}>
-        <Icon name={icon} color={color} size={round ? size.iconSmall : size.icon} />
+      <View
+        style={
+          circled
+            ? [styles.circle, onDeep ? { backgroundColor: colors.deepRaised } : [shadow.card, { backgroundColor: colors.surface }]]
+            : null
+        }
+      >
+        <Icon name={icon} color={color ?? (onDeep ? 'onPrimary' : undefined)} size={circled ? size.iconSmall : size.icon} />
       </View>
-    </Pressable>
+    </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  target: {
-    width: size.touchTarget,
-    height: size.touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  target: { width: size.touchTarget, height: size.touchTarget, alignItems: 'center', justifyContent: 'center' },
   circle: {
-    width: size.button,
-    height: size.button,
+    width: size.iconButton,
+    height: size.iconButton,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

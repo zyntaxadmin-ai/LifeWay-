@@ -8,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { motion, radius, size } from '../theme';
+import { easing, motion, radius, size } from '../theme';
 import { useTheme } from '../useTheme';
 
 type ProgressBarProps = {
@@ -30,7 +30,7 @@ export function ProgressBar({ progress, accessibilityLabel, onDeep }: ProgressBa
   useEffect(() => {
     value.value = reduceMotion
       ? clamped
-      : withTiming(clamped, { duration: motion.progress, easing: Easing.out(Easing.cubic) });
+      : withTiming(clamped, { duration: motion.progress, easing: Easing.bezier(...easing.out) });
   }, [clamped, reduceMotion, value]);
 
   // The full length fill slides in from the left, so no layout property moves.

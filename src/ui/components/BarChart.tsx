@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedProps,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Line, Rect } from 'react-native-svg';
 
-import { radius, size, spacing } from '../theme';
+import { easing, motion, radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { axisMax } from './chartScale';
 import { Text } from './Text';
@@ -13,6 +21,37 @@ type BarChartProps = {
   /** Show every nth label so long ranges stay readable. */
   labelEvery?: number;
 };
+
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+
+type BarProps = {
+  x: number;
+  width: number;
+  height: number;
+  full: number;
+  order: number;
+  color: string;
+  opacity: number;
+};
+
+/** One bar, growing up from the baseline a beat after the one before it. */
+function Bar({ x, width, height, full, order, color, opacity }: BarProps) {
+  const reduceMotion = useReducedMotion();
+  const grown = useSharedValue(reduceMotion ? 1 : 0);
+
+  useEffect(() => {
+    grown.value = reduceMotion
+      ? 1
+      : withDelay(order * 35, withTiming(1, { duration: motion.progress, easing: Easing.bezier(...easing.out) }));
+  }, [order, reduceMotion, grown]);
+
+  const rise = useAnimatedProps(() => ({
+    y: full - height * grown.value,
+    height: height * grown.value,
+  }));
+
+  return <AnimatedRect animatedProps={rise} x={x} width={width} rx={radius.bar} fill={color} fillOpacity={opacity} />;
+}
 
 export function BarChart({ data, accessibilityLabel, labelEvery = 1 }: BarChartProps) {
   const { colors } = useTheme();
@@ -36,15 +75,17 @@ export function BarChart({ data, accessibilityLabel, labelEvery = 1 }: BarChartP
             ))}
             {data.map((item, index) => {
               const barHeight = (item.value / max) * height;
-              return barHeight > 0 ? (
-                <Rect
+              return barHeight > 0 && slot > 0 ? (
+                <Bar
                   key={index}
                   x={index * slot + (slot - barWidth) / 2}
-                  y={height - barHeight}
                   width={barWidth}
                   height={barHeight}
-                  rx={radius.bar}
-                  fill={colors.primary}
+                  full={height}
+                  order={index}
+                  color={colors.primary}
+                  // The newest bar is the one being asked about.
+                  opacity={index === data.length - 1 ? 1 : 0.65}
                 />
               ) : null;
             })}

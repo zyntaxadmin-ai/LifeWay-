@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { opacity, radius, size, spacing } from '../theme';
+import { radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
+import { Press } from './Press';
 import { Text } from './Text';
 
 type ListRowProps = {
@@ -44,14 +45,15 @@ export function ListRow({
   }
 
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? [title, subtitle].filter(Boolean).join(', ')}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, box, pressed && { opacity: opacity.pressed }]}
+      scaleTo={0.98}
+      style={[styles.row, box]}
     >
       {content}
-    </Pressable>
+    </Press>
   );
 }
 

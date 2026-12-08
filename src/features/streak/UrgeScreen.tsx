@@ -1,16 +1,17 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { getDatabase } from '@/db/client';
 import { listReplacementActions } from '@/db/repositories/replacementRepository';
 import { formatCountdown } from '@/domain/focusTimer';
 import type { ReplacementAction } from '@/domain/types';
-import { skipBreathing, toggleChecked, urgeView, type UrgeSession } from '@/domain/urge';
+import { skipBreathing, toggleChecked, urgeView, WAIT_MS, type UrgeSession } from '@/domain/urge';
 import { useUiStore } from '@/store/uiStore';
-import { Button, Card, Divider, Icon, Screen, Text, TopBar } from '@/ui/components';
-import { opacity, size, spacing } from '@/ui/theme';
+import { Button, Card, Divider, Icon, Press, Ring, Screen, Text, TopBar } from '@/ui/components';
+import { radius, size, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/useTheme';
 
 import { BreathingCircle } from './BreathingCircle';
 import { ReplacementSheet } from './ReplacementSheet';
@@ -60,6 +61,7 @@ function useActions(): ReplacementAction[] {
 /** Breathing, then a ten minute wait with things to do instead. Nothing is logged. */
 export function UrgeScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const actions = useActions();
   const [session, setSession] = useState<UrgeSession | null>(null);
   const [editing, setEditing] = useState(false);
@@ -95,13 +97,14 @@ export function UrgeScreen() {
   const footer =
     view && view.step !== 'breathe' ? (
       <>
-        <Button label="I'm okay now" onPress={() => void leave()} />
+        <Button block icon="check" label="I'm okay now" onPress={() => void leave()} />
         <Button variant="outline" label="Close" onPress={() => void leave()} />
       </>
     ) : view ? (
       <>
         <Button
-          variant="text"
+          block
+          variant="tint"
           label="Skip"
           onPress={() => session && update(skipBreathing(session, Date.now()))}
         />
@@ -128,7 +131,13 @@ export function UrgeScreen() {
           <>
             <View style={styles.wait}>
               {view.step === 'wait' ? (
-                <>
+                <Ring
+                  size={220}
+                  stroke={10}
+                  ticks={60}
+                  progress={1 - view.remainingMs / WAIT_MS}
+                  accessibilityLabel="Time waited"
+                >
                   <Text
                     variant="numberLarge"
                     accessibilityRole="timer"
@@ -138,7 +147,7 @@ export function UrgeScreen() {
                     {formatCountdown(view.remainingMs)}
                   </Text>
                   <Text variant="caption">Let the urge pass.</Text>
-                </>
+                </Ring>
               ) : (
                 <Text variant="sectionHeading" accessibilityLiveRegion="polite">
                   Ten minutes are up.
@@ -152,16 +161,25 @@ export function UrgeScreen() {
                 return (
                   <View key={action.id}>
                     {index > 0 ? <Divider /> : null}
-                    <Pressable
+                    <Press
                       accessibilityRole="checkbox"
                       accessibilityLabel={action.text}
                       accessibilityState={{ checked }}
                       onPress={() => update(toggleChecked(session, action.id))}
-                      style={({ pressed }) => [styles.action, pressed && { opacity: opacity.pressed }]}
+                      scaleTo={0.98}
+                      style={styles.action}
                     >
+                      <View
+                        style={[
+                          styles.mark,
+                          { borderColor: checked ? colors.primary : colors.control },
+                          checked && { backgroundColor: colors.primary },
+                        ]}
+                      >
+                        {checked ? <Icon name="check" color="onPrimary" size={size.iconSmall} /> : null}
+                      </View>
                       <Text style={styles.actionText}>{action.text}</Text>
-                      {checked ? <Icon name="check" color="primary" size={size.iconSmall} /> : null}
-                    </Pressable>
+                    </Press>
                   </View>
                 );
               })}
@@ -183,4 +201,12 @@ const styles = StyleSheet.create({
   list: { paddingVertical: spacing.xs },
   action: { minHeight: size.listRow, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   actionText: { flex: 1 },
+  mark: {
+    width: size.tickCircle,
+    height: size.tickCircle,
+    borderRadius: radius.pill,
+    borderWidth: size.outline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -15,8 +15,9 @@ import {
   tryPin,
 } from '@/services/security';
 import { useSettingsStore } from '@/store/settingsStore';
-import { Button, Screen, Text } from '@/ui/components';
-import { screenPadding, spacing } from '@/ui/theme';
+import { Button, Icon, Screen, Text } from '@/ui/components';
+import { radius, screenPadding, size, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/useTheme';
 
 import { ResetFlow } from '../settings/ResetFlow';
 import { PinDots, PinPad } from './PinPad';
@@ -29,11 +30,13 @@ type LockScreenProps = {
 };
 
 export function LockScreen({ title = 'Enter your PIN', onUnlocked, onCancel }: LockScreenProps) {
+  const { colors } = useTheme();
   const biometricOn = useSettingsStore((state) => state.settings.biometric_enabled);
   const [pin, setPin] = useState('');
   const [lock, setLock] = useState<LockState>(FRESH_LOCK_STATE);
   const [now, setNow] = useState(() => Date.now());
   const [wrong, setWrong] = useState(false);
+  const [refused, setRefused] = useState(0);
   const [canUseBiometric, setCanUseBiometric] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -80,7 +83,10 @@ export function LockScreen({ title = 'Enter your PIN', onUnlocked, onCancel }: L
       setNow(Date.now());
       setPin('');
       if (check.result === 'ok') unlocked.current();
-      else setWrong(check.result === 'wrong');
+      else {
+        setWrong(check.result === 'wrong');
+        setRefused((count) => count + 1);
+      }
     } finally {
       checking.current = false;
     }
@@ -97,17 +103,20 @@ export function LockScreen({ title = 'Enter your PIN', onUnlocked, onCancel }: L
       scroll={false}
       header={
         <View style={styles.header}>
-          <Text variant="screenTitle" accessibilityRole="header">
+          <View style={[styles.badge, { backgroundColor: colors.primaryTint }]}>
+            <Icon name="lock" color="primaryText" />
+          </View>
+          <Text variant="screenTitle" accessibilityRole="header" style={styles.centred}>
             {title}
           </Text>
-          <Text variant="secondary" accessibilityLiveRegion="polite" style={styles.message}>
+          <Text variant="secondary" accessibilityLiveRegion="polite" style={[styles.message, styles.centred]}>
             {message ?? ' '}
           </Text>
         </View>
       }
     >
       <View style={styles.body}>
-        <PinDots length={pin.length} />
+        <PinDots length={pin.length} wrong={refused} />
         <View style={styles.options}>
           {canUseBiometric ? (
             <Button variant="text" label="Use fingerprint" onPress={() => void fingerprint()} />
@@ -144,10 +153,18 @@ export function LockScreen({ title = 'Enter your PIN', onUnlocked, onCancel }: L
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: screenPadding, paddingTop: spacing.lg, gap: spacing.xs },
+  header: { alignItems: 'center', paddingHorizontal: screenPadding, paddingTop: spacing.xl, gap: spacing.sm },
+  badge: {
+    width: size.field,
+    height: size.field,
+    borderRadius: radius.field,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centred: { textAlign: 'center' },
   message: { minHeight: 20 },
   body: { flex: 1, paddingHorizontal: screenPadding, paddingBottom: spacing.lg, gap: spacing.md },
-  options: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md },
+  options: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing.md },
   forgot: { gap: spacing.xs },
   fill: { flex: 1 },
 });

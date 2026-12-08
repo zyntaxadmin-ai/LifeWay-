@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { IconName } from '../icons';
-import { opacity, radius, size, spacing } from '../theme';
+import { radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { Icon } from './Icon';
+import { Press } from './Press';
 import { Text } from './Text';
 import { Switch } from './Toggle';
 
@@ -18,16 +19,14 @@ type ToggleTileProps = {
 export function ToggleTile({ icon, label, value, onChange }: ToggleTileProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <Press
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       onPress={() => onChange(!value)}
-      style={({ pressed }) => [
-        styles.tile,
-        { backgroundColor: colors.field },
-        pressed && { opacity: opacity.pressed },
-      ]}
+      scaleTo={0.97}
+      style={[styles.tile,
+        { backgroundColor: colors.field }]}
     >
       <View style={styles.top}>
         <Icon name={icon} size={size.iconSmall} color={value ? 'primary' : 'textSecondary'} />
@@ -36,7 +35,7 @@ export function ToggleTile({ icon, label, value, onChange }: ToggleTileProps) {
       <Text variant="secondary" weight="semiBold" color="text">
         {label}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 

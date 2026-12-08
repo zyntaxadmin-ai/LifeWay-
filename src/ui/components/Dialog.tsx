@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { opacity, radius, shadow, size, spacing } from '../theme';
+import { opacity, radius, shadow, size, spacing, spring } from '../theme';
 import { useTheme } from '../useTheme';
 import { Button } from './Button';
 import { Text } from './Text';
@@ -27,6 +28,18 @@ type DialogProps = {
 
 export function Dialog({ visible, title, message, children, actions, onClose }: DialogProps) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const shown = useSharedValue(0);
+
+  useEffect(() => {
+    shown.value = visible ? withSpring(1, spring.settle) : 0;
+  }, [visible, shown]);
+
+  // The box grows a little out of the dimmed screen while the modal fades in.
+  const risen = useAnimatedStyle(() => ({
+    transform: [{ scale: reduceMotion ? 1 : 0.94 + shown.value * 0.06 }],
+  }));
+
   return (
     <Modal
       visible={visible}
@@ -43,9 +56,9 @@ export function Dialog({ visible, title, message, children, actions, onClose }: 
           onPress={onClose}
           style={[styles.backdrop, { backgroundColor: colors.backdrop }]}
         />
-        <View
+        <Animated.View
           accessibilityViewIsModal
-          style={[styles.box, shadow.card, { backgroundColor: colors.surface }]}
+          style={[styles.box, shadow.card, { backgroundColor: colors.surface }, risen]}
         >
           <Text variant="sectionHeading" accessibilityRole="header">
             {title}
@@ -56,14 +69,14 @@ export function Dialog({ visible, title, message, children, actions, onClose }: 
             {actions.map((action) => (
               <Button
                 key={action.label}
-                variant={action.quiet ? 'outline' : 'text'}
+                variant={action.quiet ? 'outline' : 'tint'}
                 label={action.label}
                 disabled={action.disabled}
                 onPress={action.onPress}
               />
             ))}
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -79,5 +92,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.sm,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, paddingTop: spacing.xs },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    columnGap: spacing.sm,
+    paddingTop: spacing.sm,
+  },
 });

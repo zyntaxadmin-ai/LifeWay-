@@ -16,7 +16,7 @@ import { useAuraStore } from '@/store/auraStore';
 import { selectStreakOpen, useLockStore } from '@/store/lockStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { Card, Rise, Screen, SegmentedControl, Text, TopBar } from '@/ui/components';
+import { Canopy, Card, Rise, RollingNumber, Screen, SegmentedControl, Text } from '@/ui/components';
 import { LineChart } from '@/ui/components/LineChart';
 import { spacing } from '@/ui/theme';
 
@@ -28,7 +28,7 @@ function SectionCard({ section, startLabel, endLabel }: { section: InsightsSecti
       <Text variant="sectionHeading" accessibilityRole="header">
         {section.title}
       </Text>
-      <Text variant="numberMedium">{section.value}</Text>
+      <RollingNumber value={section.value} />
       <Text variant="secondary">{section.caption}</Text>
       <LineChart
         values={section.values}
@@ -87,15 +87,23 @@ export function InsightsScreen() {
   const endLabel = formatShortMonthDay(today);
 
   return (
-    <Screen tabbed header={<TopBar title="Insights" showActions />}>
-      <SegmentedControl options={PERIODS} value={period} onChange={setPeriod} accessibilityLabel="Period" />
+    <Screen
+      tabbed
+      canopy={
+        <Canopy title="Insights">
+          <SegmentedControl onDeep options={PERIODS} value={period} onChange={setPeriod} accessibilityLabel="Period" />
+          {ready ? (
+            <Rise order={0}>
+              <Text variant="taskTitle" color="onPrimary" accessibilityLiveRegion="polite">
+                {sentence}
+              </Text>
+            </Rise>
+          ) : null}
+        </Canopy>
+      }
+    >
       {ready ? (
         <>
-          <Rise order={0}>
-            <Card>
-              <Text accessibilityLiveRegion="polite">{sentence}</Text>
-            </Card>
-          </Rise>
           {sections.map((section, index) => (
             <Rise key={section.id} order={index + 1}>
               <SectionCard section={section} startLabel={startLabel} endLabel={endLabel} />

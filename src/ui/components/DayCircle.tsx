@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { maxFontScale, radius, size } from '../theme';
 import { useTheme } from '../useTheme';
+import { Press } from './Press';
 import { Text } from './Text';
 
 type DayCircleProps = {
@@ -15,7 +16,7 @@ type DayCircleProps = {
 export function DayCircle({ label, accessibilityLabel, selected, onPress }: DayCircleProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <Press
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: selected }}
@@ -33,7 +34,7 @@ export function DayCircle({ label, accessibilityLabel, selected, onPress }: DayC
           {label}
         </Text>
       </View>
-    </Pressable>
+    </Press>
   );
 }
 

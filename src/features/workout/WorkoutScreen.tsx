@@ -26,7 +26,7 @@ import {
 } from '@/domain/workoutStreak';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { Card, Chip, EmptyState, Rise, Screen, Text, TopBar } from '@/ui/components';
+import { Canopy, Card, Chip, EmptyState, Rise, Screen, Text } from '@/ui/components';
 import { BarChart } from '@/ui/components/BarChart';
 import { MonthCalendar, type DayMark } from '@/ui/components/MonthCalendar';
 import { gap, screenPadding, spacing, tabBarClearance } from '@/ui/theme';
@@ -114,17 +114,21 @@ export function WorkoutScreen() {
 
   const above = logs ? (
     <View style={styles.above}>
-      <Rise order={0}>
-        <TodayCard
-          key={today}
-          log={byDate.get(today)}
-          onChoose={(status) => void chooseToday(status)}
-          onClear={() => void clearWorkout(today)}
-          onDetails={() => openSheet(today, 'details')}
-        />
-      </Rise>
+      <Canopy bleed title="Workout">
+        <Rise order={0}>
+          <TodayCard
+            key={today}
+            log={byDate.get(today)}
+            week={stats.week}
+            goal={goal}
+            onChoose={(status) => void chooseToday(status)}
+            onClear={() => void clearWorkout(today)}
+            onDetails={() => openSheet(today, 'details')}
+          />
+        </Rise>
+      </Canopy>
       <Rise order={1}>
-        <StatsCard {...stats} goal={goal} />
+        <StatsCard current={stats.current} longest={stats.longest} month={stats.month} />
       </Rise>
       <Rise order={2}>
         <Card>
@@ -182,7 +186,7 @@ export function WorkoutScreen() {
 
   return (
     <>
-      <Screen tabbed scroll="none" header={<TopBar title="Workout" showActions />}>
+      <Screen tabbed deepTop scroll="none">
         <FlatList
           data={history}
           keyExtractor={(log) => log.date}
@@ -191,6 +195,7 @@ export function WorkoutScreen() {
           ListEmptyComponent={
             logs ? (
               <EmptyState
+                icon="workout"
                 message={filter === 'all' ? 'Nothing logged yet.' : 'No workouts of this type.'}
               />
             ) : undefined
@@ -204,7 +209,7 @@ export function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: screenPadding, paddingTop: spacing.sm, gap: gap.card },
+  list: { paddingHorizontal: screenPadding, gap: gap.card },
   above: { gap: spacing.md },
   chart: { gap: spacing.md },
   filters: { columnGap: gap.tight },

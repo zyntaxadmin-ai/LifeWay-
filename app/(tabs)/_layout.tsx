@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { useNotificationTaps } from '@/features/notifications/useNotificationTaps';
 import { trackers } from '@/features/registry';
@@ -18,7 +19,7 @@ type TabDefinition = { name: string; title: string; icon: IconName; feature: Fea
 
 /**
  * The tabs from left to right. Insights is always there; the others follow the
- * features that are on. The round + button sits between Workout and Insights.
+ * features that are on. The + button sits beside the bar.
  */
 const TABS: readonly TabDefinition[] = [
   ...trackers
@@ -61,11 +62,9 @@ function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     if (!route) return [];
     return [{ key: route.key, label: tab.title, icon: tab.icon, active: state.index === index, onPress: () => go(tab.name) }];
   });
-  const shown = TABS.filter((tab) => isShown(tab, enabled));
-  const split = shown.findIndex((tab) => tab.name === 'insights');
 
   // Adding a task belongs to Routine, so the button is there only while Routine is on.
-  const centerAction = enabled.includes('routine')
+  const action = enabled.includes('routine')
     ? {
         label: 'Add a task',
         onPress: () => {
@@ -75,12 +74,13 @@ function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
       }
     : undefined;
 
-  return <FloatingTabBar items={items} split={split} centerAction={centerAction} />;
+  return <FloatingTabBar items={items} action={action} />;
 }
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   const enabled = useSettingsStore((state) => state.settings.features_enabled);
+  const reduceMotion = useReducedMotion();
   useResumeFocus();
   useResumeUrge();
   useNotificationTaps();
@@ -89,7 +89,12 @@ export default function TabsLayout() {
     <Tabs
       backBehavior="history"
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
+      screenOptions={{
+        headerShown: false,
+        // Tabs are peers, so they cross fade instead of sliding.
+        animation: reduceMotion ? 'none' : 'fade',
+        sceneStyle: { backgroundColor: colors.background },
+      }}
     >
       {TABS.map((tab) => (
         <Tabs.Screen

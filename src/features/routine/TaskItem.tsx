@@ -8,6 +8,8 @@ type TaskItemProps = {
   task: Task;
   done: boolean;
   order: number;
+  first: boolean;
+  last: boolean;
   timeFormat: TimeFormat;
   onToggle: (task: Task, done: boolean) => void;
   onOpen: (task: Task) => void;
@@ -17,6 +19,8 @@ export const TaskItem = memo(function TaskItem({
   task,
   done,
   order,
+  first,
+  last,
   timeFormat,
   onToggle,
   onOpen,
@@ -29,6 +33,8 @@ export const TaskItem = memo(function TaskItem({
         time={formatTime(task.time, timeFormat)}
         important={task.priority === 'important'}
         done={done}
+        first={first}
+        last={last}
         onToggle={() => onToggle(task, !done)}
         onPress={() => onOpen(task)}
       />

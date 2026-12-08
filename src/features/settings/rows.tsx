@@ -2,16 +2,20 @@ import { Children, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Divider, Icon, ListRow, Text, Toggle } from '@/ui/components';
-import { spacing } from '@/ui/theme';
+import type { IconName } from '@/ui/icons';
+import { radius, size, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/useTheme';
 
 /** A heading and a white card whose rows are separated by thin dividers. */
-export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+export function SettingsSection({ title, children }: { title?: string; children: ReactNode }) {
   const rows = Children.toArray(children);
   return (
     <View style={styles.section}>
-      <Text variant="sectionHeading" accessibilityRole="header">
-        {title}
-      </Text>
+      {title ? (
+        <Text variant="sectionHeading" accessibilityRole="header">
+          {title}
+        </Text>
+      ) : null}
       <Card style={styles.card}>
         {rows.map((row, index) => (
           <View key={index}>
@@ -24,12 +28,22 @@ export function SettingsSection({ title, children }: { title: string; children: 
   );
 }
 
-export function NavRow({ title, subtitle, onPress }: { title: string; subtitle?: string; onPress: () => void }) {
+type NavRowProps = { title: string; subtitle?: string; icon?: IconName; onPress: () => void };
+
+export function NavRow({ title, subtitle, icon, onPress }: NavRowProps) {
+  const { colors } = useTheme();
   return (
     <ListRow
       title={title}
       subtitle={subtitle}
       onPress={onPress}
+      left={
+        icon ? (
+          <View style={[styles.tile, { backgroundColor: colors.primaryTint }]}>
+            <Icon name={icon} size={size.iconSmall} color="primaryText" />
+          </View>
+        ) : undefined
+      }
       right={<Icon name="chevronRight" color="textSecondary" />}
     />
   );
@@ -69,5 +83,12 @@ export function ControlRow({ title, subtitle, children }: { title: string; subti
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
   card: { paddingVertical: spacing.xs },
+  tile: {
+    width: size.iconTile,
+    height: size.iconTile,
+    borderRadius: radius.day,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   control: { paddingVertical: spacing.sm + spacing.xs, gap: spacing.sm },
 });

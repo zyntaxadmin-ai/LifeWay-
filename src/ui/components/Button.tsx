@@ -1,7 +1,10 @@
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { opacity, radius, size, spacing, type ColorTokens } from '../theme';
+import type { IconName } from '../icons';
+import { opacity, radius, shadow, size, spacing, type ColorTokens } from '../theme';
 import { useTheme } from '../useTheme';
+import { Icon } from './Icon';
+import { Press } from './Press';
 import { Text } from './Text';
 
 /** `primary` is the solid blue pill, kept for Save. */
@@ -21,7 +24,10 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: ButtonVariant;
-  /** The 36 high form used at the top of a sheet and inside rows. */
+  /** Takes the width it is given, for the main action of a screen or card. */
+  block?: boolean;
+  icon?: IconName;
+  /** The small form used at the top of a sheet and inside rows. */
   small?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -43,67 +49,67 @@ const labelColor: Record<ButtonVariant, keyof ColorTokens> = {
 export function Button({
   label,
   onPress,
-  variant = 'tint',
+  variant: chosen,
   small,
+  block,
+  icon,
   disabled,
   accessibilityLabel,
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
+  // A full width button is the main action unless it says otherwise.
+  const variant = chosen ?? (block ? 'primary' : 'tint');
   const plain = variant === 'text' || variant === 'quiet' || variant === 'onDeepText';
 
-  const surface = (pressed: boolean): ViewStyle => {
+  const surface = (): ViewStyle => {
     switch (variant) {
       case 'primary':
-        return { backgroundColor: pressed ? colors.primaryPressed : colors.primary };
+        return { backgroundColor: colors.primary };
       case 'tint':
-        return { backgroundColor: colors.primaryTint, opacity: pressed ? opacity.pressed : 1 };
+        return { backgroundColor: colors.primaryTint };
       case 'outline':
-        return {
-          backgroundColor: pressed ? colors.field : colors.transparent,
-          borderColor: colors.border,
-          borderWidth: size.outline,
-        };
+        return { borderColor: colors.border, borderWidth: size.outline };
       case 'outlinePrimary':
-        return {
-          backgroundColor: pressed ? colors.primaryTint : colors.transparent,
-          borderColor: colors.primary,
-          borderWidth: size.outline,
-        };
+        return { borderColor: colors.primary, borderWidth: size.outline };
       case 'onDeep':
-        return { backgroundColor: colors.onPrimary, opacity: pressed ? opacity.pressed : 1 };
+        return { backgroundColor: colors.onPrimary };
       case 'onDeepOutline':
-        return {
-          borderColor: colors.deepTrack,
-          borderWidth: size.outline,
-          opacity: pressed ? opacity.pressed : 1,
-        };
+        return { backgroundColor: colors.deepRaised, borderColor: colors.deepTrack, borderWidth: size.outline };
       case 'text':
       case 'quiet':
       case 'onDeepText':
-        return { opacity: pressed ? opacity.pressed : 1 };
+        return {};
     }
   };
 
+  // `onDeep` keeps the deep blue text in both themes, since its face is always white.
+  const color = labelColor[variant];
+
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.target, disabled && { opacity: opacity.disabled }, style]}
+      style={[styles.target, block && styles.block, disabled && { opacity: opacity.disabled }, style]}
     >
-      {({ pressed }) => (
-        <View
-          style={[styles.face, small && styles.small, !plain && styles.filled, surface(pressed)]}
-        >
-          <Text variant="secondary" weight="semiBold" color={labelColor[variant]}>
-            {label}
-          </Text>
-        </View>
-      )}
-    </Pressable>
+      <View
+        style={[
+          styles.face,
+          small && styles.small,
+          !plain && styles.filled,
+          variant === 'primary' && !disabled && !small && shadow.action,
+          surface(),
+        ]}
+      >
+        {icon ? <Icon name={icon} size={size.iconSmall} color={color} /> : null}
+        <Text variant="secondary" weight="semiBold" color={color}>
+          {label}
+        </Text>
+      </View>
+    </Press>
   );
 }
 
@@ -115,7 +121,10 @@ const styles = StyleSheet.create({
     minWidth: size.touchTarget,
     justifyContent: 'center',
   },
+  block: { alignSelf: 'stretch', flexGrow: 1 },
   face: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     minHeight: size.button,
     alignItems: 'center',
     justifyContent: 'center',
@@ -123,5 +132,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   small: { minHeight: size.pill },
-  filled: { paddingHorizontal: spacing.md + spacing.xs },
+  filled: { paddingHorizontal: spacing.lg },
 });

@@ -19,8 +19,8 @@ export function DayHeading({ title, progress, onTemplates, onReview }: DayHeadin
         <Text variant="sectionHeading" accessibilityRole="header" style={styles.title}>
           {title}
         </Text>
-        <Button small variant="text" label="Templates" onPress={onTemplates} />
-        {onReview ? <Button small variant="text" label="Review day" onPress={onReview} /> : null}
+        <Button small variant="tint" label="Templates" onPress={onTemplates} />
+        {onReview ? <Button small variant="tint" label="Review day" onPress={onReview} /> : null}
       </View>
       <View style={styles.progress}>
         <Text variant="caption">{progressText(progress)}</Text>
@@ -36,7 +36,7 @@ export function DayHeading({ title, progress, onTemplates, onReview }: DayHeadin
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.md },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm },
   title: { flexGrow: 1 },
   progress: { flexDirection: 'row', alignItems: 'center', gap: gap.card },
   bar: { flex: 1 },
