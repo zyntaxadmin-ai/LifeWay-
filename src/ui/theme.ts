@@ -21,6 +21,10 @@ export type ColorTokens = {
   /** Secondary text and the track of a bar, on a deep surface. */
   onDeepMuted: string;
   deepTrack: string;
+  /** A control or panel lifted a little off a deep surface. */
+  deepRaised: string;
+  /** The warm accent of Aura and milestones. Only on deep surfaces or as a fill. */
+  aura: string;
   text: string;
   textSecondary: string;
   textCaption: string;
@@ -31,51 +35,55 @@ export type ColorTokens = {
 };
 
 export const lightColors: ColorTokens = {
-  background: '#EEF3FB',
-  backgroundAlt: '#F1F5FC',
+  background: '#F4F6FB',
+  backgroundAlt: '#ECF0F8',
   surface: '#FFFFFF',
-  field: '#F1F5FC',
+  field: '#EEF2FA',
   control: '#8593B3',
-  border: '#D6E0F0',
-  divider: '#E3EAF6',
+  border: '#D5DDEE',
+  divider: '#E7ECF6',
   primary: '#2F6FDE',
-  primaryPressed: '#2A63C7',
-  primaryTint: '#E3ECFC',
-  primaryText: '#2A63C7',
-  deep: '#1B3A8C',
+  primaryPressed: '#285FC2',
+  primaryTint: '#E4EDFC',
+  primaryText: '#2257BF',
+  deep: '#101D45',
   onPrimary: '#FFFFFF',
-  onDeepMuted: '#C9D6F5',
-  deepTrack: 'rgba(255, 255, 255, 0.24)',
-  text: '#121C33',
-  textSecondary: '#5E6C8B',
-  textCaption: '#5E6C8B',
+  onDeepMuted: '#B9C6EA',
+  deepTrack: 'rgba(255, 255, 255, 0.16)',
+  deepRaised: 'rgba(255, 255, 255, 0.08)',
+  aura: '#FFB547',
+  text: '#0F1830',
+  textSecondary: '#566384',
+  textCaption: '#566384',
   slipFill: '#DCE3EE',
-  slipText: '#6B7A90',
-  backdrop: '#121C33',
+  slipText: '#55627A',
+  backdrop: '#0B1330',
   transparent: 'transparent',
 };
 
 export const darkColors: ColorTokens = {
-  background: '#121826',
-  backgroundAlt: '#232C3F',
-  surface: '#1A2233',
-  field: '#232C3F',
+  background: '#090E1C',
+  backgroundAlt: '#1A2440',
+  surface: '#121A2E',
+  field: '#1A2440',
   control: '#66738F',
-  border: '#2A3447',
-  divider: '#2A3447',
+  border: '#2A3552',
+  divider: '#222C47',
   primary: '#2F6FDE',
-  primaryPressed: '#2A63C7',
-  primaryTint: '#1E2C4A',
-  primaryText: '#79A6F0',
-  deep: '#1B3A8C',
+  primaryPressed: '#285FC2',
+  primaryTint: '#1B2A4F',
+  primaryText: '#86AEF5',
+  deep: '#152252',
   onPrimary: '#FFFFFF',
-  onDeepMuted: '#C9D6F5',
-  deepTrack: 'rgba(255, 255, 255, 0.24)',
-  text: '#E6EBF3',
-  textSecondary: '#A3AFC2',
-  textCaption: '#8E9BB0',
-  slipFill: '#2B3548',
-  slipText: '#93A1B8',
+  onDeepMuted: '#B9C6EA',
+  deepTrack: 'rgba(255, 255, 255, 0.16)',
+  deepRaised: 'rgba(255, 255, 255, 0.08)',
+  aura: '#FFB547',
+  text: '#E8ECF6',
+  textSecondary: '#A5B0C8',
+  textCaption: '#929EB8',
+  slipFill: '#2B3550',
+  slipText: '#9AA7C0',
   backdrop: '#000000',
   transparent: 'transparent',
 };
@@ -101,7 +109,7 @@ export const emblemColors = {
 
 export type EmblemColor = keyof typeof emblemColors;
 
-/** The rank card gradient, the only gradient in the app. */
+/** The gradient of the add button. */
 export const rankGradient = { angle: 145, from: '#1B3A8C', to: '#2D5FD0' } as const;
 
 export const spacing = {
@@ -120,35 +128,40 @@ export const gap = { tight: 6, card: 12 } as const;
 export const screenPadding = 20;
 
 export const radius = {
-  bar: 3,
-  field: 14,
-  card: 16,
-  addButton: 20,
-  large: 24,
-  tabBar: 24,
-  sheet: 28,
+  bar: 4,
+  field: 16,
+  card: 22,
+  large: 28,
+  canopy: 36,
+  tabBar: 26,
+  sheet: 32,
+  day: 14,
   pill: 999,
 } as const;
 
 export const size = {
   touchTarget: 48,
   /** Visible heights. The touch target around them stays 48. */
-  button: 40,
-  pill: 36,
-  field: 48,
-  addButton: 56,
+  button: 48,
+  pill: 38,
+  iconButton: 42,
+  field: 52,
+  addButton: 64,
   listRow: 56,
-  tabBar: 64,
-  tabBarWidth: 290,
-  tabBarMargin: 20,
+  tabBar: 68,
+  tabBarMaxWidth: 420,
+  tabBarMargin: 12,
   tabBarPadding: 6,
+  iconTile: 40,
+  rail: 48,
+  railLine: 2,
   hairline: 1,
   outline: 1.5,
   iconSmall: 20,
   icon: 24,
   iconStroke: 1.5,
-  progressBar: 6,
-  tickCircle: 26,
+  progressBar: 8,
+  tickCircle: 28,
   tickStroke: 1.5,
   checkStroke: 2.25,
   toggleWidth: 40,
@@ -156,7 +169,7 @@ export const size = {
   toggleThumb: 18,
   toggleInset: 3,
   dayChip: 40,
-  calendarDay: 40,
+  calendarDay: 38,
   ring: 96,
   ringStroke: 6,
   chartHeight: 120,
@@ -164,14 +177,14 @@ export const size = {
   chartBarRatio: 0.56,
   chartAxisWidth: 24,
   sheetHandle: 40,
-  weekDay: 68,
+  weekDay: 72,
   stepperValue: 48,
   /** Wide enough for "12:00 PM". */
   timeField: 112,
   noteField: 80,
   emblem: 64,
   pinDot: 16,
-  pinKey: 56,
+  pinKey: 68,
   emblemLarge: 160,
   /** Five fit in a row at 360 wide, beside the screen padding. */
   ladderEmblem: 48,
@@ -183,9 +196,8 @@ export const size = {
   swipeDistance: 48,
 } as const;
 
-/** Room a tab screen leaves at the bottom for the floating bar. */
-/** Room under a tab screen: the bar, its margin and the button that rises above it. */
-export const tabBarClearance = size.tabBar + size.tabBarMargin + size.addButton / 2 + spacing.md;
+/** Room under a tab screen: the floating bar, its margin and some air. */
+export const tabBarClearance = size.tabBar + size.tabBarMargin + spacing.lg;
 
 export const opacity = {
   completed: 0.6,
@@ -195,25 +207,45 @@ export const opacity = {
 } as const;
 
 export const motion = {
-  fade: 150,
-  toggle: 180,
-  check: 500,
-  sheet: 500,
-  enter: 500,
-  stagger: 60,
+  press: 110,
+  fade: 160,
+  toggle: 200,
+  check: 420,
+  sheet: 380,
+  enter: 440,
+  stagger: 55,
   /** How far a card travels as it enters. */
-  rise: 12,
+  rise: 18,
   progress: 900,
+  draw: 1800,
   /** Entrance delays stop growing after this many cards. */
   staggerLimit: 8,
 } as const;
+
+/** Curves are strong ease-outs: quick to answer, soft to land. */
+export const easing = {
+  out: [0.23, 1, 0.32, 1],
+  inOut: [0.77, 0, 0.175, 1],
+  sheet: [0.32, 0.72, 0, 1],
+} as const;
+
+export const spring = {
+  /** Settles without overshoot. */
+  settle: { duration: 420, dampingRatio: 1 },
+  /** A small, lively overshoot for things the finger just chose. */
+  pop: { duration: 460, dampingRatio: 0.7 },
+} as const;
+
+export const pressScale = 0.96;
 
 /** The most a text size may grow with the system font setting. */
 export const maxFontScale = 1.3;
 
 export const shadow = {
-  card: { boxShadow: '0px 1px 2px rgba(18, 28, 51, 0.04), 0px 6px 16px rgba(30, 58, 138, 0.06)' },
-  hero: { boxShadow: '0px 12px 28px rgba(27, 58, 140, 0.25)' },
+  card: { boxShadow: '0px 1px 2px rgba(15, 24, 48, 0.04), 0px 8px 24px rgba(31, 55, 120, 0.07)' },
+  hero: { boxShadow: '0px 14px 32px rgba(16, 29, 69, 0.22)' },
+  dock: { boxShadow: '0px 2px 6px rgba(15, 24, 48, 0.08), 0px 14px 34px rgba(15, 24, 48, 0.16)' },
+  action: { boxShadow: '0px 10px 24px rgba(47, 111, 222, 0.38)' },
 } satisfies Record<string, ViewStyle>;
 
 export const fontFamily = {
@@ -221,6 +253,9 @@ export const fontFamily = {
   medium: 'Inter_500Medium',
   semiBold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
+  /** Titles and numbers. */
+  display: 'BricolageGrotesque_700Bold',
+  displayHeavy: 'BricolageGrotesque_800ExtraBold',
 } as const;
 
 export type TextVariant =
@@ -234,14 +269,14 @@ export type TextVariant =
   | 'numberMedium';
 
 export const typography: Record<TextVariant, TextStyle> = {
-  screenTitle: { fontFamily: fontFamily.bold, fontSize: 28, lineHeight: 34 },
-  sectionHeading: { fontFamily: fontFamily.bold, fontSize: 18, lineHeight: 24 },
+  screenTitle: { fontFamily: fontFamily.displayHeavy, fontSize: 30, lineHeight: 36, letterSpacing: -0.4 },
+  sectionHeading: { fontFamily: fontFamily.display, fontSize: 19, lineHeight: 25, letterSpacing: -0.1 },
   taskTitle: { fontFamily: fontFamily.semiBold, fontSize: 16, lineHeight: 22 },
   body: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24 },
   secondary: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18 },
-  numberLarge: { fontFamily: fontFamily.bold, fontSize: 48, lineHeight: 56 },
-  numberMedium: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 32 },
+  numberLarge: { fontFamily: fontFamily.displayHeavy, fontSize: 56, lineHeight: 62, letterSpacing: -1 },
+  numberMedium: { fontFamily: fontFamily.display, fontSize: 26, lineHeight: 32, letterSpacing: -0.3 },
 };
 
 export const textColorForVariant: Record<TextVariant, keyof ColorTokens> = {

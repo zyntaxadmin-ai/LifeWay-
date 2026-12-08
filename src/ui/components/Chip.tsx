@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { opacity, radius, size, spacing } from '../theme';
+import { radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
+import { Press } from './Press';
 import { Text } from './Text';
 
 type ChipProps = {
@@ -15,19 +16,20 @@ type ChipProps = {
 export function Chip({ label, selected, onPress, accessibilityLabel }: ChipProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.target, pressed && { opacity: opacity.pressed }]}
+      scaleTo={0.93}
+      style={[styles.target]}
     >
       <View style={[styles.chip, { backgroundColor: selected ? colors.primaryTint : colors.field }]}>
         <Text variant="secondary" weight="medium" color={selected ? 'primary' : 'text'}>
           {label}
         </Text>
       </View>
-    </Pressable>
+    </Press>
   );
 }
 

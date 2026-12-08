@@ -10,7 +10,7 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { gap, motion, opacity, radius, screenPadding, size, spacing } from '../theme';
+import { easing, gap, motion, opacity, radius, screenPadding, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
@@ -40,7 +40,7 @@ export function SheetContainer({
   const sheet = useRef<BottomSheetModal>(null);
   const timing = useBottomSheetTimingConfigs({
     duration: motion.sheet,
-    easing: Easing.out(Easing.cubic),
+    easing: Easing.bezier(...easing.sheet),
   });
 
   // dismiss() on a sheet that is not open leaves it unable to open, so track it.

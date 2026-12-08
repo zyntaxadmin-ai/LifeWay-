@@ -7,6 +7,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { getDatabase } from '@/db/client';
 import { useNotificationWindow } from '@/features/notifications/useNotificationWindow';
@@ -35,6 +36,7 @@ export default function RootLayout() {
   const [data, setData] = useState<DataState>('loading');
   const loadSettings = useSettingsStore((state) => state.load);
   const { scheme, colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   useDayClock();
   useAuraSettlement();
   const locked = useLockStore((state) => state.appLocked);
@@ -106,10 +108,17 @@ export default function RootLayout() {
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  animation: 'fade',
+                  // Pushed screens slide in; the ones that take over the moment rise up.
+                  animation: reduceMotion ? 'fade' : 'ios_from_right',
                   contentStyle: { backgroundColor: colors.background },
                 }}
-              />
+              >
+                <Stack.Screen name="index" options={{ animation: 'none' }} />
+                <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                {['rank', 'urge', 'lock', 'focus/[taskId]'].map((name) => (
+                  <Stack.Screen key={name} name={name} options={{ animation: reduceMotion ? 'fade' : 'fade_from_bottom' }} />
+                ))}
+              </Stack>
             </View>
             <LockGate />
           </BottomSheetModalProvider>

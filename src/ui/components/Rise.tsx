@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { motion } from '../theme';
+import { easing, motion } from '../theme';
 
 type RiseProps = {
   /** Position in the entrance order. */
@@ -38,7 +38,7 @@ export function Rise({ order = 0, style, children }: RiseProps) {
       const delay = Math.min(position.current, motion.staggerLimit) * motion.stagger;
       shown.value = withDelay(
         delay,
-        withTiming(1, { duration: motion.enter, easing: Easing.out(Easing.cubic) }),
+        withTiming(1, { duration: motion.enter, easing: Easing.bezier(...easing.out) }),
       );
       // Leaving the screen resets the card, so it can enter again on return.
       return () => {

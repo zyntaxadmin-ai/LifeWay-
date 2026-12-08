@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { formatTime, type TimeFormat, type TimeString } from '@/domain/dates';
 
-import { opacity, radius, size, spacing } from '../theme';
+import { radius, size, spacing } from '../theme';
 import { useTheme } from '../useTheme';
+import { Press } from './Press';
 import { Text } from './Text';
 import { TimePickerDialog } from './TimePickerDialog';
 
@@ -25,21 +26,19 @@ export function TimeField({ label, value, onChange, timeFormat }: TimeFieldProps
   return (
     <View style={styles.wrap}>
       <Text variant="caption">{label}</Text>
-      <Pressable
+      <Press
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
         accessibilityHint="Opens the time picker"
         onPress={() => setOpen(true)}
-        style={({ pressed }) => [
-          styles.field,
-          { backgroundColor: colors.field },
-          pressed && { opacity: opacity.pressed },
-        ]}
+        scaleTo={0.97}
+      style={[styles.field,
+          { backgroundColor: colors.field }]}
       >
         <Text variant="taskTitle" numberOfLines={1}>
           {shown}
         </Text>
-      </Pressable>
+      </Press>
       <TimePickerDialog
         visible={open}
         label={label}

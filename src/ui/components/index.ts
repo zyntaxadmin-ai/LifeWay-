@@ -1,5 +1,6 @@
 // Charts and the calendar are imported from their own files so they load only where used.
 export { Button } from './Button';
+export { Canopy } from './Canopy';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { DayCircle } from './DayCircle';
@@ -10,8 +11,11 @@ export { FloatingTabBar, type TabItem } from './FloatingTabBar';
 export { Icon } from './Icon';
 export { IconButton } from './IconButton';
 export { ListRow } from './ListRow';
+export { Press } from './Press';
 export { ProgressBar } from './ProgressBar';
+export { Ring } from './Ring';
 export { Rise } from './Rise';
+export { RollingNumber } from './RollingNumber';
 export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
 export { SheetContainer } from './SheetContainer';
