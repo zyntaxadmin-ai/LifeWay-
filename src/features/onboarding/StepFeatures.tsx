@@ -19,7 +19,7 @@ export function StepFeatures() {
   const setHabit = useOnboardingStore((state) => state.setHabit);
 
   return (
-    <OnboardingFrame step={2} footer={<Button variant="primary" label="Next" onPress={() => router.push('/onboarding/step3')} />}>
+    <OnboardingFrame step={2} footer={<Button block label="Next" onPress={() => router.push('/onboarding/step3')} />}>
       <Text variant="screenTitle" accessibilityRole="header">
         Choose what to use.
       </Text>

@@ -21,7 +21,7 @@ type BreathingCircleProps = {
   remainingMs: number;
 };
 
-/** A thin circle that grows on the way in and shrinks on the way out. */
+/** Rings that open on the way in and close on the way out. */
 export function BreathingCircle({ breath, remainingMs }: BreathingCircleProps) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
@@ -49,7 +49,11 @@ export function BreathingCircle({ breath, remainingMs }: BreathingCircleProps) {
 
   return (
     <View style={styles.wrap}>
-      <Animated.View style={[styles.circle, { borderColor: colors.primary }, breathing]} />
+      <Animated.View style={[styles.circle, styles.outer, { borderColor: colors.primary }, breathing]}>
+        <View style={[styles.middle, { backgroundColor: colors.primaryTint }]}>
+          <View style={[styles.core, { backgroundColor: colors.primary }]} />
+        </View>
+      </Animated.View>
       <Animated.View key={breath} entering={FadeIn.duration(motion.toggle)}>
         <Text variant="sectionHeading" accessibilityLiveRegion="polite">
           {breath === 'in' ? 'Breathe in' : 'Breathe out'}
@@ -67,4 +71,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: size.outline,
   },
+  outer: { alignItems: 'center', justifyContent: 'center' },
+  middle: {
+    width: size.breathCircle * 0.8,
+    height: size.breathCircle * 0.8,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  core: { width: size.breathCircle * 0.3, height: size.breathCircle * 0.3, borderRadius: radius.pill },
 });

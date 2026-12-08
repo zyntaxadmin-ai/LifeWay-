@@ -106,7 +106,7 @@ export function StepLock() {
         step={3}
         footer={
           <>
-            <Button variant="primary" label="Finish" disabled={busy} onPress={() => void finish()} />
+            <Button block label="Finish" disabled={busy} onPress={() => void finish()} />
             {noLock ? <Button variant="text" label="Skip for now" disabled={busy} onPress={() => void finish()} /> : null}
           </>
         }

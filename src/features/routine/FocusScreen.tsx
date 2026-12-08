@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { getDatabase } from '@/db/client';
@@ -21,9 +21,8 @@ import {
 import type { Task } from '@/domain/types';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { Button, Card, ProgressBar, Rise, Screen, Stepper, Text, TopBar } from '@/ui/components';
-import { radius, shadow, spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/useTheme';
+import { Button, Ring, Rise, Screen, Stepper, Text, TopBar } from '@/ui/components';
+import { spacing } from '@/ui/theme';
 import { newId } from '@/utils/id';
 
 import { NO_TASK } from './focusRoute';
@@ -146,116 +145,107 @@ export function FocusScreen() {
 
   let footer = null;
   if (state.phase === 'setup') {
-    footer = <Button label="Start" onPress={() => void start(state.task)} />;
+    footer = <Button block icon="play" label="Start" onPress={() => void start(state.task)} />;
   } else if (timer && finished) {
     footer = (
       <>
         {timer.taskId ? (
-          <Button label="Mark task done" onPress={() => void end(timer.id, true)} />
+          <Button block icon="check" label="Mark task done" onPress={() => void end(timer.id, true)} />
         ) : null}
-        <Button variant="outline" label="Close" onPress={() => void end(timer.id, false)} />
+        <Button block variant="outline" label="Close" onPress={() => void end(timer.id, false)} />
       </>
     );
   } else if (timer) {
     footer = (
       <>
-        <Button label={isPaused(timer) ? 'Resume' : 'Pause'} onPress={() => void pauseOrResume(timer.id)} />
-        <Button variant="outline" label="Stop" onPress={() => void end(timer.id, false)} />
+        <Button
+          block
+          icon={isPaused(timer) ? 'play' : 'pause'}
+          label={isPaused(timer) ? 'Resume' : 'Pause'}
+          onPress={() => void pauseOrResume(timer.id)}
+        />
+        <Button block variant="outline" label="Stop" onPress={() => void end(timer.id, false)} />
       </>
     );
   } else if (state.phase === 'missing') {
-    footer = <Button variant="outline" label="Close" onPress={leave} />;
+    footer = <Button block variant="outline" label="Close" onPress={leave} />;
   }
 
   return (
     <Screen header={<TopBar title="Focus" showBack />} footer={footer}>
       {state.phase === 'missing' ? <Text>This task is no longer there.</Text> : null}
       {state.phase === 'setup' ? (
-        <>
+        <View style={styles.stage}>
+          <Text variant="sectionHeading" style={styles.centred}>
+            {state.task.title}
+          </Text>
           <Rise order={0}>
-            <Hero>
-              <Text variant="sectionHeading" color="onPrimary">
-                {state.task.title}
-              </Text>
-              <Text variant="numberLarge" color="onPrimary" style={styles.countdown}>
+            <Ring size={DIAL} stroke={10} ticks={60} progress={0} accessibilityLabel="Time passed">
+              <Text variant="numberLarge" style={styles.countdown}>
                 {formatCountdown(minutes * 60_000)}
               </Text>
-            </Hero>
+            </Ring>
           </Rise>
-          <Rise order={1}>
-            <Card style={styles.minutes}>
-              <Text variant="taskTitle" style={styles.minutesLabel}>
-                Minutes
-              </Text>
-              <Stepper
-                label="minutes"
-                value={String(minutes)}
-                canDecrease={minutes > FOCUS_MIN_MINUTES}
-                canIncrease={minutes < FOCUS_MAX_MINUTES}
-                // Steps land on multiples of five.
-                onDecrease={() =>
-                  setMinutes(clampFocusMinutes(Math.ceil(minutes / FOCUS_STEP_MINUTES - 1) * FOCUS_STEP_MINUTES))
-                }
-                onIncrease={() =>
-                  setMinutes(clampFocusMinutes(Math.floor(minutes / FOCUS_STEP_MINUTES + 1) * FOCUS_STEP_MINUTES))
-                }
-              />
-            </Card>
+          <Rise order={1} style={styles.minutes}>
+            <Text variant="caption">Minutes</Text>
+            <Stepper
+              label="minutes"
+              value={String(minutes)}
+              canDecrease={minutes > FOCUS_MIN_MINUTES}
+              canIncrease={minutes < FOCUS_MAX_MINUTES}
+              // Steps land on multiples of five.
+              onDecrease={() =>
+                setMinutes(clampFocusMinutes(Math.ceil(minutes / FOCUS_STEP_MINUTES - 1) * FOCUS_STEP_MINUTES))
+              }
+              onIncrease={() =>
+                setMinutes(clampFocusMinutes(Math.floor(minutes / FOCUS_STEP_MINUTES + 1) * FOCUS_STEP_MINUTES))
+              }
+            />
           </Rise>
-        </>
+        </View>
       ) : null}
       {timer ? (
-        <>
+        <View style={styles.stage}>
+          <Text variant="sectionHeading" style={styles.centred}>
+            {timer.title}
+          </Text>
           <Rise order={0}>
-            <Hero>
-              <Text variant="sectionHeading" color="onPrimary">
-                {timer.title}
-              </Text>
+            <Ring
+              size={DIAL}
+              stroke={10}
+              ticks={60}
+              progress={1 - left / (timer.plannedSeconds * 1000)}
+              accessibilityLabel="Time passed"
+            >
               <Text
                 variant="numberLarge"
-                color="onPrimary"
                 accessibilityRole="timer"
                 accessibilityLabel={`${formatCountdown(left)} remaining`}
                 style={styles.countdown}
               >
                 {formatCountdown(left)}
               </Text>
-              <ProgressBar
-                onDeep
-                progress={1 - left / (timer.plannedSeconds * 1000)}
-                accessibilityLabel="Time passed"
-              />
-              {finished ? (
-                <Text color="onPrimary" accessibilityLiveRegion="polite">
-                  Focus session finished.
-                </Text>
-              ) : null}
-              {!finished && isPaused(timer) ? (
-                <Text variant="caption" color="onDeepMuted">
-                  Paused
-                </Text>
-              ) : null}
-            </Hero>
+              {!finished && isPaused(timer) ? <Text variant="caption">Paused</Text> : null}
+            </Ring>
           </Rise>
+          {finished ? (
+            <Text accessibilityLiveRegion="polite">Focus session finished.</Text>
+          ) : null}
           {timer.taskId !== taskId ? (
             <Text variant="caption">This session was already running.</Text>
           ) : null}
-        </>
+        </View>
       ) : null}
       {running ? <StayAwake /> : null}
     </Screen>
   );
 }
 
-/** The deep blue card that holds the countdown. */
-function Hero({ children }: { children: ReactNode }) {
-  const { colors } = useTheme();
-  return <View style={[styles.hero, shadow.hero, { backgroundColor: colors.deep }]}>{children}</View>;
-}
+const DIAL = 272;
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.large, padding: spacing.lg, gap: spacing.md },
+  stage: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.lg },
+  centred: { textAlign: 'center' },
   countdown: { fontVariant: ['tabular-nums'] },
-  minutes: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
-  minutesLabel: { flex: 1 },
+  minutes: { alignItems: 'center', gap: spacing.sm },
 });

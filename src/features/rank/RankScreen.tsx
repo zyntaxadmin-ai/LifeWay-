@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AURA_RULES } from '@/domain/aura';
 import { formatAura, RANKS, rankProgress, toNextText } from '@/domain/rank';
 import { useAuraStore } from '@/store/auraStore';
-import { IconButton, ProgressBar, Rise, Text } from '@/ui/components';
+import { IconButton, Press, ProgressBar, Rise, RollingNumber, Text } from '@/ui/components';
 import { opacity, radius, rankBackdrop, screenPadding, size, spacing } from '@/ui/theme';
 
 import { GradientBox } from './GradientBox';
@@ -22,7 +23,7 @@ function Ladder({ rank, selected, onSelect }: { rank: number; selected: number; 
       {RANKS.map((entry, index) => {
         const reached = index <= rank;
         return (
-          <Pressable
+          <Press
             key={entry.name}
             accessibilityRole="button"
             accessibilityLabel={`${entry.name}, ${reached ? 'reached' : 'not reached'}`}
@@ -33,7 +34,7 @@ function Ladder({ rank, selected, onSelect }: { rank: number; selected: number; 
             <View style={{ opacity: reached ? 1 : opacity.disabled }}>
               <RankEmblem rank={index} size={size.ladderEmblem} animate={index === rank} />
             </View>
-          </Pressable>
+          </Press>
         );
       })}
     </View>
@@ -58,6 +59,7 @@ export function RankScreen() {
 
   return (
     <GradientBox angle={180} from={rankBackdrop.from} to={rankBackdrop.to} style={styles.fill}>
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -66,7 +68,7 @@ export function RankScreen() {
       >
         <View style={styles.header}>
           <View style={styles.back}>
-            <IconButton round icon="chevronLeft" accessibilityLabel="Back" onPress={() => router.back()} />
+            <IconButton onDeep icon="chevronLeft" accessibilityLabel="Back" onPress={() => router.back()} />
           </View>
           <Text variant="screenTitle" color="onPrimary" accessibilityRole="header">
             Rank
@@ -85,18 +87,23 @@ export function RankScreen() {
               {shown.name}
             </Text>
             {selected === rank ? (
-              <Text color="onDeepMuted">{`${formatAura(total)} Aura`}</Text>
+              <View accessible accessibilityLabel={`${formatAura(total)} Aura`} style={styles.aura}>
+                <RollingNumber value={formatAura(total)} color="aura" />
+                <Text color="onDeepMuted">Aura</Text>
+              </View>
             ) : null}
             <Text variant="secondary" color="onDeepMuted">
               {detail}
             </Text>
           </View>
           {selected === rank ? (
-            <ProgressBar
-              onDeep
-              progress={progress.fraction}
-              accessibilityLabel={progress.next ? `Progress to ${progress.next.name}` : 'Top rank'}
-            />
+            <View style={styles.bar}>
+              <ProgressBar
+                onDeep
+                progress={progress.fraction}
+                accessibilityLabel={progress.next ? `Progress to ${progress.next.name}` : 'Top rank'}
+              />
+            </View>
           ) : null}
         </Rise>
 
@@ -132,9 +139,11 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: screenPadding, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   back: { marginLeft: -spacing.sm },
-  hero: { gap: spacing.md },
-  heroText: { gap: spacing.xs },
-  ladder: { flexDirection: 'row', flexWrap: 'wrap', gap: LADDER_GAP },
+  hero: { alignItems: 'center', gap: spacing.md },
+  heroText: { alignItems: 'center', gap: spacing.xs },
+  aura: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  bar: { alignSelf: 'stretch' },
+  ladder: { flexDirection: 'row', flexWrap: 'wrap', rowGap: LADDER_GAP },
   cell: {
     width: `${100 / COLUMNS}%`,
     flexGrow: 0,
@@ -145,7 +154,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
   },
   cellSelected: { backgroundColor: 'rgba(255, 255, 255, 0.10)' },
-  rules: { gap: spacing.sm },
+  rules: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.card, backgroundColor: 'rgba(255, 255, 255, 0.06)' },
   rule: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   ruleLabel: { flex: 1 },
 });
