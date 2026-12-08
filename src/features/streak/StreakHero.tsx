@@ -31,7 +31,9 @@ export function StreakHero({ streak, log, restarted, onClean, onSlip }: StreakHe
     <View style={styles.wrap}>
       <View accessible accessibilityLabel={`${streak} ${caption}`} style={styles.count}>
         <RollingNumber value={streak} variant="numberLarge" color="onPrimary" />
-        <Text color="onDeepMuted">{caption}</Text>
+        <Text color="onDeepMuted" style={styles.caption}>
+          {caption}
+        </Text>
       </View>
       {status ? (
         <Text variant="secondary" color="onPrimary" accessibilityLiveRegion="polite">
@@ -78,6 +80,8 @@ export function StreakHero({ streak, log, restarted, onClean, onSlip }: StreakHe
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
+  // Sits on the baseline of the large figure.
+  caption: { paddingBottom: spacing.sm + spacing.xs },
   count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: gap.card },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: gap.card },
   main: { flexGrow: 1, alignSelf: 'center' },

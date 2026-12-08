@@ -49,7 +49,7 @@ const labelColor: Record<ButtonVariant, keyof ColorTokens> = {
 export function Button({
   label,
   onPress,
-  variant = 'tint',
+  variant: chosen,
   small,
   block,
   icon,
@@ -58,6 +58,8 @@ export function Button({
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
+  // A full width button is the main action unless it says otherwise.
+  const variant = chosen ?? (block ? 'primary' : 'tint');
   const plain = variant === 'text' || variant === 'quiet' || variant === 'onDeepText';
 
   const surface = (): ViewStyle => {

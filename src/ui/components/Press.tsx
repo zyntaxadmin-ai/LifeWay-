@@ -1,4 +1,4 @@
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -26,11 +26,18 @@ export function Press({ style, scaleTo = pressScale, onPressIn, onPressOut, disa
   const reduceMotion = useReducedMotion();
   const held = useSharedValue(0);
 
-  const pressed = useAnimatedStyle(() => ({
-    transform: [{ scale: reduceMotion ? 1 : 1 - held.value * (1 - scaleTo) }],
-  }));
-  // Opacity is kept apart so a disabled style in `style` is not overwritten.
-  const dimmed = useAnimatedStyle(() => (held.value > 0 ? { opacity: 1 - held.value * (1 - opacity.pressed) * (reduceMotion ? 1 : 0.4) } : {}));
+  // The resting opacity comes from `style`, so a disabled look survives the animation.
+  const rest0 = StyleSheet.flatten(style)?.opacity;
+  const resting = typeof rest0 === 'number' ? rest0 : 1;
+  const dim = (1 - opacity.pressed) * (reduceMotion ? 1 : 0.4);
+
+  const pressed = useAnimatedStyle(
+    () => ({
+      opacity: resting * (1 - Math.max(0, held.value) * dim),
+      transform: [{ scale: reduceMotion ? 1 : 1 - held.value * (1 - scaleTo) }],
+    }),
+    [resting, dim, reduceMotion, scaleTo],
+  );
 
   return (
     <AnimatedPressable
@@ -44,7 +51,7 @@ export function Press({ style, scaleTo = pressScale, onPressIn, onPressOut, disa
         held.value = withSpring(0, spring.pop);
         onPressOut?.(event);
       }}
-      style={[style, pressed, dimmed]}
+      style={[style, pressed]}
     />
   );
 }

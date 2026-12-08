@@ -23,7 +23,9 @@ export function SegmentedControl<T extends string>({
   accessibilityLabel,
   onDeep,
 }: SegmentedControlProps<T>) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  // In the dark theme the thumb has to be lighter than its track to be seen.
+  const thumbColor = onDeep ? colors.onPrimary : scheme === 'dark' ? colors.border : colors.surface;
   const reduceMotion = useReducedMotion();
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((option) => option.value === value));
@@ -50,7 +52,7 @@ export function SegmentedControl<T extends string>({
       {slot > 0 ? (
         <Animated.View
           pointerEvents="none"
-          style={[styles.thumb, shadow.card, { width: slot, backgroundColor: onDeep ? colors.onPrimary : colors.surface }, thumb]}
+          style={[styles.thumb, shadow.card, { width: slot, backgroundColor: thumbColor }, thumb]}
         />
       ) : null}
       {options.map((option) => {

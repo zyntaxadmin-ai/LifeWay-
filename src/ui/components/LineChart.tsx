@@ -81,7 +81,7 @@ export function LineChart({ values, accessibilityLabel, max, startLabel, endLabe
 
   // The line is wiped in from the left by moving a window and its content in
   // opposite directions, so only transforms change.
-  const window = useAnimatedStyle(() => ({ transform: [{ translateX: (drawn.value - 1) * width }] }), [width]);
+  const wipe = useAnimatedStyle(() => ({ transform: [{ translateX: (drawn.value - 1) * width }] }), [width]);
   const content = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - drawn.value) * width }] }), [width]);
 
   return (
@@ -98,7 +98,7 @@ export function LineChart({ values, accessibilityLabel, max, startLabel, endLabe
             ))}
           </Svg>
           <View style={styles.clip}>
-            <Animated.View style={[styles.clip, window]}>
+            <Animated.View style={[styles.clip, wipe]}>
               <Animated.View style={content}>
                 <Svg width={width} height={height}>
                   <Defs>

@@ -9,6 +9,7 @@ import { formatAura, RANKS, rankProgress, toNextText } from '@/domain/rank';
 import { useAuraStore } from '@/store/auraStore';
 import { IconButton, Press, ProgressBar, Rise, RollingNumber, Text } from '@/ui/components';
 import { opacity, radius, rankBackdrop, screenPadding, size, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/useTheme';
 
 import { GradientBox } from './GradientBox';
 import { RankEmblem } from './RankEmblem';
@@ -18,6 +19,7 @@ const LADDER_GAP = spacing.sm;
 
 /** The ten emblems in two rows of five. Reached ranks are in full color, the rest are dimmed. */
 function Ladder({ rank, selected, onSelect }: { rank: number; selected: number; onSelect: (index: number) => void }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.ladder}>
       {RANKS.map((entry, index) => {
@@ -29,7 +31,7 @@ function Ladder({ rank, selected, onSelect }: { rank: number; selected: number; 
             accessibilityLabel={`${entry.name}, ${reached ? 'reached' : 'not reached'}`}
             accessibilityState={{ selected: index === selected }}
             onPress={() => onSelect(index)}
-            style={[styles.cell, index === selected && styles.cellSelected]}
+            style={[styles.cell, index === selected && { backgroundColor: colors.deepRaised }]}
           >
             <View style={{ opacity: reached ? 1 : opacity.disabled }}>
               <RankEmblem rank={index} size={size.ladderEmblem} animate={index === rank} />
@@ -43,6 +45,7 @@ function Ladder({ rank, selected, onSelect }: { rank: number; selected: number; 
 
 export function RankScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { total, rank } = useAuraStore((store) => store.state);
   const clearAnnouncement = useAuraStore((store) => store.clearAnnouncement);
@@ -111,7 +114,7 @@ export function RankScreen() {
           <Ladder rank={rank} selected={selected} onSelect={setSelected} />
         </Rise>
 
-        <Rise order={2} style={styles.rules}>
+        <Rise order={2} style={[styles.rules, { backgroundColor: colors.deepRaised }]}>
           <Text variant="sectionHeading" color="onPrimary" accessibilityRole="header">
             How Aura changes
           </Text>
@@ -153,8 +156,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radius.field,
   },
-  cellSelected: { backgroundColor: 'rgba(255, 255, 255, 0.10)' },
-  rules: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.card, backgroundColor: 'rgba(255, 255, 255, 0.06)' },
+  
+  rules: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.card },
   rule: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   ruleLabel: { flex: 1 },
 });

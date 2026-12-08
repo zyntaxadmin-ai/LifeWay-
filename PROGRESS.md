@@ -323,3 +323,15 @@ be changed after that.
 
 None. All six phases are done. Next is a cloud APK build and a run on a phone with
 the checklist in the README.
+
+## Redesign (branch `redesign`, December 2026)
+
+Visual and motion redesign only; domain logic, data and privacy behaviour are unchanged.
+
+- Idea: one continuous line. Tasks are threaded on a rail, consecutive good days are
+  joined in the calendars, charts draw themselves and onboarding writes the logo.
+- Tab screens share `Canopy`; the tab bar is a labelled floating dock with a sliding pill.
+- Motion primitives: `Press`, `RollingNumber`, `Ring`, `Rise`. All respect reduce motion.
+- Display face: Bricolage Grotesque; text stays Inter.
+- Still to check on a real phone: motion feel, status bar over the canopy, screen
+  transitions, bottom sheets and dialogs.
