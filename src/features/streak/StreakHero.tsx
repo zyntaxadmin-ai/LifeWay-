@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { QuitLog } from '@/domain/types';
-import { Button, Text } from '@/ui/components';
-import { gap, radius, shadow, spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/useTheme';
+import { Button, RollingNumber, Text } from '@/ui/components';
+import { gap, spacing } from '@/ui/theme';
 
 type StreakHeroProps = {
   streak: number;
@@ -15,9 +14,8 @@ type StreakHeroProps = {
   onSlip: () => void;
 };
 
-/** The one deep blue element of the screen: the streak and today's mark. */
+/** The Streak canopy: the count, large, and today's mark under it. */
 export function StreakHero({ streak, log, restarted, onClean, onSlip }: StreakHeroProps) {
-  const { colors } = useTheme();
   const [changing, setChanging] = useState(false);
   const asking = !log || changing;
   const caption = streak === 1 ? 'day clean' : 'days clean';
@@ -30,11 +28,9 @@ export function StreakHero({ streak, log, restarted, onClean, onSlip }: StreakHe
         : 'Today has a slip.';
 
   return (
-    <View style={[styles.card, shadow.hero, { backgroundColor: colors.deep }]}>
+    <View style={styles.wrap}>
       <View accessible accessibilityLabel={`${streak} ${caption}`} style={styles.count}>
-        <Text variant="numberLarge" color="onPrimary">
-          {streak}
-        </Text>
+        <RollingNumber value={streak} variant="numberLarge" color="onPrimary" />
         <Text color="onDeepMuted">{caption}</Text>
       </View>
       {status ? (
@@ -47,6 +43,7 @@ export function StreakHero({ streak, log, restarted, onClean, onSlip }: StreakHe
           <>
             <Button
               variant="onDeep"
+              icon="check"
               label="Mark today clean"
               onPress={() => {
                 setChanging(false);
@@ -80,8 +77,8 @@ export function StreakHero({ streak, log, restarted, onClean, onSlip }: StreakHe
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.large, padding: spacing.lg, gap: spacing.sm },
-  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: gap.card },
+  wrap: { gap: spacing.sm },
+  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: gap.card },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: gap.card },
   main: { flexGrow: 1, alignSelf: 'center' },
 });

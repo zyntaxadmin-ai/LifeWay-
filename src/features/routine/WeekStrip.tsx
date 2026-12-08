@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { Pressable, StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
+import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -12,8 +12,8 @@ import {
   type DateString,
   type WeekStart,
 } from '@/domain/dates';
-import { Text } from '@/ui/components';
-import { gap, motion, radius, shadow, size, spacing } from '@/ui/theme';
+import { Press, Text } from '@/ui/components';
+import { gap, motion, radius, size, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
 
 type WeekStripProps = {
@@ -58,10 +58,9 @@ export function WeekStrip({ selected, today, weekStart, onSelect }: WeekStripPro
           {dates.map((date, index) => {
             const isSelected = date === selected;
             const isToday = date === today;
-            const color = isSelected ? 'onPrimary' : isToday ? 'primary' : undefined;
-            const fill = isSelected ? colors.deep : colors.surface;
+            const color = isSelected ? 'deep' : 'onPrimary';
             return (
-              <Pressable
+              <Press
                 key={date}
                 accessibilityRole="button"
                 accessibilityLabel={`${formatFullDate(date)}${isToday ? ', today' : ''}`}
@@ -69,15 +68,18 @@ export function WeekStrip({ selected, today, weekStart, onSelect }: WeekStripPro
                 accessibilityActions={ACTIONS}
                 onAccessibilityAction={onAction}
                 onPress={() => onSelect(date)}
-                style={[styles.day, shadow.card, { backgroundColor: fill }]}
+                scaleTo={0.92}
+                style={[styles.day, isSelected && { backgroundColor: colors.onPrimary }]}
               >
-                <Text variant="caption" color={isSelected ? 'onDeepMuted' : color}>
+                <Text variant="caption" color={isSelected ? 'deep' : 'onDeepMuted'}>
                   {initials[index]}
                 </Text>
                 <Text variant="taskTitle" color={color}>
                   {dayOfMonth(date)}
                 </Text>
-              </Pressable>
+                {/* Today keeps a warm dot even when another day is chosen. */}
+                <View style={[styles.dot, isToday && { backgroundColor: isSelected ? colors.primary : colors.aura }]} />
+              </Press>
             );
           })}
         </Animated.View>
@@ -93,7 +95,8 @@ const styles = StyleSheet.create({
     minHeight: size.weekDay,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
-    borderRadius: radius.field,
+    gap: 2,
+    borderRadius: radius.pill,
   },
+  dot: { width: spacing.xs + 1, height: spacing.xs + 1, borderRadius: radius.pill },
 });

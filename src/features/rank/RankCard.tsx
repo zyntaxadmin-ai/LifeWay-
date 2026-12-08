@@ -1,16 +1,15 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { rankProgress, toNextText, formatAura } from '@/domain/rank';
 import { useAuraStore } from '@/store/auraStore';
-import { ProgressBar, Text } from '@/ui/components';
-import { opacity, radius, rankGradient, shadow, size, spacing } from '@/ui/theme';
+import { Icon, Press, ProgressBar, RollingNumber, Text } from '@/ui/components';
+import { radius, size, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
 
-import { GradientBox } from './GradientBox';
 import { RankEmblem } from './RankEmblem';
 
-/** The deep blue hero of the Routine screen. Opens the Rank screen. */
+/** Rank and Aura, set into the Routine canopy. Opens the Rank screen. */
 export function RankCard() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -21,47 +20,48 @@ export function RankCard() {
   const spoken = `Rank ${progress.name}, ${formatAura(total)} Aura, ${line}`;
 
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={spoken}
       accessibilityHint="Opens the Rank screen"
       onPress={() => router.push('/rank')}
-      style={({ pressed }) => [
-        styles.card,
-        shadow.hero,
-        { backgroundColor: colors.deep },
-        pressed && { opacity: opacity.pressed },
-      ]}
+      scaleTo={0.98}
+      style={[styles.card, { backgroundColor: colors.deepRaised }]}
     >
-      <GradientBox angle={rankGradient.angle} from={rankGradient.from} to={rankGradient.to} style={styles.clip}>
-        <View style={styles.content}>
-          <RankEmblem rank={rank} size={size.emblem} animate />
-          <View style={styles.details}>
-            <View style={styles.names}>
-              <Text variant="sectionHeading" color="onPrimary">
-                {progress.name}
-              </Text>
-              <Text variant="secondary" color="onDeepMuted">{`${formatAura(total)} Aura`}</Text>
-            </View>
-            <ProgressBar
-              onDeep
-              progress={progress.fraction}
-              accessibilityLabel={progress.next ? `Progress to ${progress.next.name}` : 'Top rank'}
-            />
-            <Text variant="caption" color="onDeepMuted">
-              {line}
-            </Text>
-          </View>
+      <RankEmblem rank={rank} size={size.emblem} animate />
+      <View style={styles.details}>
+        <View style={styles.names}>
+          <Text variant="sectionHeading" color="onPrimary" style={styles.name}>
+            {progress.name}
+          </Text>
+          <Icon name="zap" size={size.iconSmall} color="aura" />
+          <RollingNumber value={formatAura(total)} variant="sectionHeading" color="aura" />
+          <Text variant="caption" color="onDeepMuted">
+            Aura
+          </Text>
         </View>
-      </GradientBox>
-    </Pressable>
+        <ProgressBar
+          onDeep
+          progress={progress.fraction}
+          accessibilityLabel={progress.next ? `Progress to ${progress.next.name}` : 'Top rank'}
+        />
+        <Text variant="caption" color="onDeepMuted">
+          {line}
+        </Text>
+      </View>
+    </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.large },
-  clip: { borderRadius: radius.large },
-  content: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.card,
+  },
   details: { flex: 1, gap: spacing.sm },
-  names: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: spacing.sm },
+  names: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.xs },
+  name: { flexGrow: 1 },
 });

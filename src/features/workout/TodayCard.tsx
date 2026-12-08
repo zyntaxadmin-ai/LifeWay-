@@ -2,21 +2,24 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { WorkoutLog } from '@/domain/types';
-import { Button, Text } from '@/ui/components';
-import { gap, radius, shadow, spacing } from '@/ui/theme';
+import { Button, Ring, RollingNumber, Text } from '@/ui/components';
+import { gap, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
 
 import { summary } from './describe';
 
 type TodayCardProps = {
   log: WorkoutLog | undefined;
+  /** Done days this week, and how many the user is aiming for. */
+  week: number;
+  goal: number;
   onChoose: (status: WorkoutLog['status']) => void;
   onClear: () => void;
   onDetails: () => void;
 };
 
-/** The one deep blue element of the screen: today's question, or its answer. */
-export function TodayCard({ log, onChoose, onClear, onDetails }: TodayCardProps) {
+/** The Workout canopy: today's question or its answer, beside the weekly goal. */
+export function TodayCard({ log, week, goal, onChoose, onClear, onDetails }: TodayCardProps) {
   const { colors } = useTheme();
   const [changing, setChanging] = useState(false);
   const asking = !log || changing;
@@ -37,19 +40,35 @@ export function TodayCard({ log, onChoose, onClear, onDetails }: TodayCardProps)
       : null;
 
   return (
-    <View style={[styles.card, shadow.hero, { backgroundColor: colors.deep }]}>
-      <Text variant="screenTitle" color="onPrimary" accessibilityRole="header">
-        {title}
-      </Text>
-      {detail ? (
-        <Text variant="secondary" color="onDeepMuted">
-          {detail}
-        </Text>
-      ) : null}
+    <View style={styles.wrap}>
+      <View style={styles.top}>
+        <View style={styles.words}>
+          <Text variant="sectionHeading" color="onPrimary" accessibilityRole="header">
+            {title}
+          </Text>
+          <Text variant="secondary" color="onDeepMuted">
+            {detail || (goal > week ? `${goal - week} more to your weekly goal.` : 'Weekly goal reached.')}
+          </Text>
+        </View>
+        <Ring
+          onDeep
+          size={116}
+          stroke={9}
+          ticks={40}
+          progress={goal > 0 ? week / goal : 0}
+          color={week >= goal ? colors.aura : undefined}
+          accessibilityLabel={`Weekly goal, ${week} of ${goal} days`}
+        >
+          <RollingNumber value={`${week}/${goal}`} variant="sectionHeading" color="onPrimary" />
+          <Text variant="caption" color="onDeepMuted">
+            this week
+          </Text>
+        </Ring>
+      </View>
       <View style={styles.actions}>
         {asking ? (
           <>
-            <Button variant="onDeep" label="Yes" onPress={() => choose('done')} style={styles.yes} />
+            <Button variant="onDeep" icon="check" label="Yes" onPress={() => choose('done')} style={styles.yes} />
             <Button variant="onDeepOutline" label="Rest day" onPress={() => choose('rest')} />
             {log ? (
               <>
@@ -85,13 +104,9 @@ export function TodayCard({ log, onChoose, onClear, onDetails }: TodayCardProps)
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.large, padding: spacing.lg, gap: spacing.sm },
-  actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: gap.card,
-    paddingTop: spacing.xs,
-  },
+  wrap: { gap: spacing.sm },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  words: { flex: 1, gap: spacing.xs },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: gap.card },
   yes: { flexGrow: 1, alignSelf: 'center' },
 });

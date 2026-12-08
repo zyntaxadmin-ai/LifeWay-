@@ -19,7 +19,7 @@ import { addMonthsTo, monthOf, type DateString, type MonthString } from '@/domai
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 import { selectStreakOpen, useLockStore } from '@/store/lockStore';
-import { Button, Card, Dialog, EmptyState, Rise, Screen, Text, TopBar } from '@/ui/components';
+import { Button, Canopy, Card, Dialog, EmptyState, Rise, Screen, Text } from '@/ui/components';
 import { MonthCalendar, type DayMark } from '@/ui/components/MonthCalendar';
 import { spacing } from '@/ui/theme';
 
@@ -71,7 +71,7 @@ function StreakContent() {
 
   if (!data) {
     return (
-      <Screen tabbed header={<TopBar title="Streak" showActions />}>
+      <Screen tabbed canopy={<Canopy title="Streak" />}>
         {null}
       </Screen>
     );
@@ -107,24 +107,25 @@ function StreakContent() {
 
   return (
     <>
-      <Screen tabbed header={<TopBar title="Streak" subtitle={name ?? undefined} showActions />}>
-        <Rise order={0}>
-          <StreakHero
-            key={today}
-            streak={current}
-            log={byDate.get(today)}
-            restarted={restartedOn === today}
-            onClean={() => requestClean(today)}
-            onSlip={() => openSheet(today, 'slip')}
-          />
-        </Rise>
+      <Screen
+        tabbed
+        canopy={
+          <Canopy title="Streak" caption={name ?? undefined}>
+            <Rise order={0}>
+              <StreakHero
+                key={today}
+                streak={current}
+                log={byDate.get(today)}
+                restarted={restartedOn === today}
+                onClean={() => requestClean(today)}
+                onSlip={() => openSheet(today, 'slip')}
+              />
+            </Rise>
+          </Canopy>
+        }
+      >
         <Rise order={1}>
-          <Button
-            variant="outlinePrimary"
-            label="Urge mode"
-            onPress={() => router.push('/urge')}
-            style={styles.urge}
-          />
+          <Button block variant="outlinePrimary" icon="wind" label="Urge mode" onPress={() => router.push('/urge')} />
         </Rise>
         {unmarked.length > 0 ? (
           <Rise order={2}>
@@ -207,7 +208,6 @@ function StreakContent() {
 }
 
 const styles = StyleSheet.create({
-  urge: { alignSelf: 'stretch' },
   patterns: { gap: spacing.xs },
 });
 
@@ -230,8 +230,8 @@ export function StreakScreen() {
 
   if (lockOn && !open) {
     return (
-      <Screen tabbed header={<TopBar title="Streak" showActions />}>
-        <EmptyState message="Streak is locked." actionLabel="Unlock" onAction={() => router.push('/lock')} />
+      <Screen tabbed canopy={<Canopy title="Streak" />}>
+        <EmptyState icon="lock" message="Streak is locked." actionLabel="Unlock" onAction={() => router.push('/lock')} />
       </Screen>
     );
   }

@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { MILESTONES, nextMilestone } from '@/domain/cleanStreak';
-import { Card, Text } from '@/ui/components';
-import { gap, radius, spacing } from '@/ui/theme';
+import { Card, Icon, Text } from '@/ui/components';
+import { gap, radius, size, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/useTheme';
 
 export function Milestones({ streak }: { streak: number }) {
@@ -21,8 +21,9 @@ export function Milestones({ streak }: { streak: number }) {
               key={days}
               accessible
               accessibilityLabel={`Day ${days}, ${reached ? 'reached' : 'not reached'}`}
-              style={[styles.badge, reached && { backgroundColor: colors.primaryTint }]}
+              style={[styles.badge, { backgroundColor: reached ? colors.primaryTint : colors.field }]}
             >
+              {reached ? <Icon name="check" size={size.iconSmall} color="primaryText" /> : null}
               <Text variant="caption" weight="medium" color={reached ? 'primary' : 'textCaption'}>
                 Day {days}
               </Text>
@@ -38,5 +39,12 @@ export function Milestones({ streak }: { streak: number }) {
 const styles = StyleSheet.create({
   card: { gap: spacing.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: gap.tight },
-  badge: { borderRadius: radius.pill, paddingHorizontal: gap.card, paddingVertical: spacing.xs },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    paddingHorizontal: gap.card,
+    paddingVertical: spacing.xs + 2,
+  },
 });

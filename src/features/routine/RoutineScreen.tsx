@@ -9,8 +9,8 @@ import type { Task } from '@/domain/types';
 import { RankCard } from '@/features/rank/RankCard';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
-import { Button, Card, EmptyState, Rise, Screen, Text, TopBar } from '@/ui/components';
-import { gap, screenPadding, spacing, tabBarClearance } from '@/ui/theme';
+import { Button, Canopy, Card, EmptyState, Icon, Rise, Screen, Text } from '@/ui/components';
+import { gap, screenPadding, size, spacing, tabBarClearance } from '@/ui/theme';
 
 import { carryToToday, dismissOccurrence, toggleTask } from './actions';
 import { CarriedOverCard } from './CarriedOverCard';
@@ -98,12 +98,14 @@ export function RoutineScreen() {
         task={item.task}
         done={item.done}
         order={CARDS_ABOVE + index}
+        first={index === 0}
+        last={index === items.length - 1}
         timeFormat={timeFormat}
         onToggle={toggle}
         onOpen={openTask}
       />
     ),
-    [timeFormat, toggle, openTask],
+    [timeFormat, toggle, openTask, items.length],
   );
 
   const startFocus = (task: Task, on: DateString) => {
@@ -116,12 +118,14 @@ export function RoutineScreen() {
 
   const above = (
     <View style={styles.above}>
-      <Rise order={0}>
-        <RankCard />
-      </Rise>
-      <Rise order={1}>
-        <WeekStrip selected={selected} today={today} weekStart={weekStart} onSelect={selectDate} />
-      </Rise>
+      <Canopy bleed caption={weekday} title={dayAndMonth ?? ''}>
+        <Rise order={0}>
+          <RankCard />
+        </Rise>
+        <Rise order={1}>
+          <WeekStrip selected={selected} today={today} weekStart={weekStart} onSelect={selectDate} />
+        </Rise>
+      </Canopy>
       <Rise order={2}>
         <DayHeading
           title={date === today ? 'Today' : formatShortDate(date)}
@@ -132,6 +136,7 @@ export function RoutineScreen() {
       </Rise>
       {timer ? (
         <Card style={styles.timer}>
+          <Icon name="timer" size={size.iconSmall} color="primaryText" />
           <Text style={styles.timerText}>A focus session is open.</Text>
           <Button
             small
@@ -155,11 +160,7 @@ export function RoutineScreen() {
 
   return (
     <>
-      <Screen
-        tabbed
-        scroll="none"
-        header={<TopBar caption={weekday} title={dayAndMonth ?? ''} showActions />}
-      >
+      <Screen tabbed deepTop scroll="none">
         <FlatList
           data={items}
           keyExtractor={(item) => `${date}:${item.task.id}`}
@@ -169,6 +170,7 @@ export function RoutineScreen() {
           ListEmptyComponent={
             day ? (
               <EmptyState
+                icon="calendar"
                 message="No tasks for this day."
                 actionLabel="Add a task"
                 onAction={() => openTask(null)}
@@ -186,7 +188,7 @@ export function RoutineScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: screenPadding, paddingTop: spacing.sm, gap: gap.card },
+  list: { paddingHorizontal: screenPadding, gap: gap.card },
   above: { gap: spacing.md },
   timer: { flexDirection: 'row', alignItems: 'center', gap: gap.card, paddingVertical: spacing.sm },
   timerText: { flex: 1 },
