@@ -8,6 +8,8 @@ import Animated, {
   useSharedValue,
   withDelay,
   withRepeat,
+  withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -110,13 +112,40 @@ type RankEmblemProps = {
 export function RankEmblem({ rank, size, animate = false, accessibilityLabel }: RankEmblemProps) {
   const reduceMotion = useReducedMotion();
   const moves = animate && !reduceMotion;
+
+  // The whole emblem pops in once, then breathes slowly while it is the current rank.
+  const entrance = useSharedValue(moves ? 0 : 1);
+  const breath = useSharedValue(0);
+  useEffect(() => {
+    if (!moves) {
+      entrance.value = 1;
+      breath.value = 0;
+      return;
+    }
+    entrance.value = withSpring(1, { duration: 700, dampingRatio: 0.6 });
+    breath.value = withDelay(
+      700,
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+        ),
+        -1,
+      ),
+    );
+  }, [moves, entrance, breath]);
+  const whole = useAnimatedStyle(() => ({
+    opacity: Math.min(1, entrance.value * 1.6),
+    transform: [{ scale: (0.6 + entrance.value * 0.4) * (1 + breath.value * 0.03) }],
+  }));
+
   return (
-    <View
+    <Animated.View
       accessible={!!accessibilityLabel}
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
       importantForAccessibility={accessibilityLabel ? 'yes' : 'no-hide-descendants'}
-      style={{ width: size, height: size }}
+      style={[{ width: size, height: size }, whole]}
     >
       {emblemLayers(rank).map((layer, index) =>
         moves && layer.effect !== 'none' ? (
@@ -127,6 +156,6 @@ export function RankEmblem({ rank, size, animate = false, accessibilityLabel }: 
           </View>
         ),
       )}
-    </View>
+    </Animated.View>
   );
 }
