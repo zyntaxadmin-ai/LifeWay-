@@ -7,7 +7,11 @@ import {
 } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import { Easing } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  FadeInDown,
+  useReducedMotion,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { easing, gap, motion, opacity, radius, screenPadding, size, spacing } from '../theme';
@@ -37,6 +41,7 @@ export function SheetContainer({
 }: SheetContainerProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const sheet = useRef<BottomSheetModal>(null);
   const timing = useBottomSheetTimingConfigs({
     duration: motion.sheet,
@@ -107,7 +112,10 @@ export function SheetContainer({
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.md }]}
       >
         {title ? (
-          <View style={styles.header}>
+          <Animated.View
+            entering={reduceMotion ? undefined : FadeInDown.duration(motion.enter).easing(Easing.bezier(...easing.out))}
+            style={styles.header}
+          >
             {onBack ? (
               <View style={styles.back}>
                 <IconButton icon="chevronLeft" accessibilityLabel="Back" onPress={onBack} />
@@ -117,9 +125,20 @@ export function SheetContainer({
               {title}
             </Text>
             {action ? <Button small variant="primary" {...action} /> : null}
-          </View>
+          </Animated.View>
         ) : null}
-        {children}
+        <Animated.View
+          entering={
+            reduceMotion
+              ? undefined
+              : FadeInDown.delay(motion.stagger * 2)
+                  .duration(motion.enter)
+                  .easing(Easing.bezier(...easing.out))
+          }
+          style={styles.body}
+        >
+          {children}
+        </Animated.View>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );
@@ -127,6 +146,7 @@ export function SheetContainer({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: screenPadding, gap: gap.card },
+  body: { gap: gap.card },
   header: { flexDirection: 'row', alignItems: 'center', minHeight: size.touchTarget, gap: spacing.xs },
   back: { marginLeft: -spacing.md + spacing.xs },
   title: { flex: 1 },
